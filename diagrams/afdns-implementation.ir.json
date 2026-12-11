@@ -1,0 +1,94 @@
+{
+  "schema": "drawio-skill/diagram-ir/v1",
+  "metadata": {
+    "title": "afDNS reference implementation",
+    "subtitle": "Dev build: one Python process, SQLite WAL, MCP and HTTP bindings, 98 tests."
+  },
+  "nodes": [
+    {
+      "id": "client",
+      "label": "Agent / Python client<br>buyer · seller · host",
+      "kind": "external",
+      "group": "Bindings",
+      "properties": {"owner": "organizations", "environment": "dev", "kind": "external"}
+    },
+    {
+      "id": "cli",
+      "label": "CLI<br>init · seed · serve · demo",
+      "kind": "external",
+      "group": "Bindings",
+      "properties": {"owner": "operator", "environment": "dev", "kind": "external"}
+    },
+    {
+      "id": "mcp",
+      "label": "MCP server<br>/mcp · 11 tools · stateless HTTP",
+      "kind": "service",
+      "group": "Bindings",
+      "properties": {"owner": "afdns", "environment": "dev", "kind": "service"}
+    },
+    {
+      "id": "http",
+      "label": "HTTP API<br>/v1 · OpenAPI · bearer auth",
+      "kind": "gateway",
+      "group": "Bindings",
+      "properties": {"owner": "afdns", "environment": "dev", "kind": "gateway"}
+    },
+    {
+      "id": "tools",
+      "label": "Tool layer<br>actor · auth · mapping",
+      "kind": "service",
+      "group": "Core",
+      "properties": {"owner": "afdns", "environment": "dev", "kind": "service"}
+    },
+    {
+      "id": "registry",
+      "label": "Registry<br>publish · discover · consent",
+      "kind": "service",
+      "group": "Core",
+      "properties": {"owner": "afdns", "environment": "dev", "kind": "service"}
+    },
+    {
+      "id": "memo",
+      "label": "Memo + grant<br>state · JWS · cnf",
+      "kind": "service",
+      "group": "Core",
+      "properties": {"owner": "afdns", "environment": "dev", "kind": "service"}
+    },
+    {
+      "id": "crypto",
+      "label": "Crypto + schemas<br>Ed25519 · JSON Schema",
+      "kind": "security",
+      "group": "Core",
+      "properties": {"owner": "afdns", "environment": "dev", "kind": "security"}
+    },
+    {
+      "id": "db",
+      "label": "SQLite · WAL<br>manifests · memos · grants<br>idempotency · events",
+      "kind": "database",
+      "group": "State",
+      "properties": {"owner": "afdns", "environment": "dev", "kind": "database"}
+    },
+    {
+      "id": "audit",
+      "label": "Revocation + audit<br>signed list · append-only",
+      "kind": "database",
+      "group": "State",
+      "properties": {"owner": "afdns", "environment": "dev", "kind": "database"}
+    }
+  ],
+  "edges": [
+    {"id": "client-http", "source": "client", "target": "http", "label": "REST + bearer", "kind": "sync", "properties": {"protocol": "HTTPS"}},
+    {"id": "client-mcp", "source": "client", "target": "mcp", "label": "MCP + bearer", "kind": "sync", "properties": {"protocol": "Streamable HTTP"}},
+    {"id": "cli-registry", "source": "cli", "target": "registry", "label": "seed / publish", "kind": "sync", "properties": {"protocol": "local"}},
+    {"id": "mcp-tools", "source": "mcp", "target": "tools", "label": "tool call", "kind": "sync", "properties": {"protocol": "in-process"}},
+    {"id": "http-tools", "source": "http", "target": "tools", "label": "route", "kind": "sync", "properties": {"protocol": "in-process"}},
+    {"id": "tools-registry", "source": "tools", "target": "registry", "label": "actor + tool", "kind": "sync", "properties": {"protocol": "in-process"}},
+    {"id": "registry-memo", "source": "registry", "target": "memo", "label": "memo / grant", "kind": "sync", "properties": {"protocol": "in-process"}},
+    {"id": "registry-crypto", "source": "registry", "target": "crypto", "label": "sign / validate", "kind": "sync", "properties": {"protocol": "in-process"}},
+    {"id": "registry-db", "source": "registry", "target": "db", "label": "read / write", "kind": "sync", "properties": {"protocol": "SQLite"}},
+    {"id": "registry-audit", "source": "registry", "target": "audit", "label": "events", "kind": "sync", "properties": {"protocol": "SQLite"}},
+    {"id": "memo-crypto", "source": "memo", "target": "crypto", "label": "JWS", "kind": "sync", "properties": {"protocol": "in-process"}},
+    {"id": "memo-audit", "source": "memo", "target": "audit", "label": "state events", "kind": "sync", "properties": {"protocol": "SQLite"}}
+  ],
+  "views": []
+}

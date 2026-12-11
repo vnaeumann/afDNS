@@ -4,10 +4,10 @@ Three views of the afDNS architecture:
 
 - [`afdns-architecture.html`](afdns-architecture.html) — self-contained interactive Archify diagram. Good for reading and presenting.
 - [`afdns-implementation.html`](afdns-implementation.html) — reference-implementation module map: MCP, HTTP, registry, crypto, SQLite, audit.
-- [`afdns-floorplan.drawio`](afdns-floorplan.drawio) — editable draw.io floorplan, six pages. Good for editing and export.
+- [`afdns-floorplan.drawio`](afdns-floorplan.drawio) — editable draw.io floorplan, seven pages. Good for editing and export.
 - [`afdns-architecture.json`](afdns-architecture.json) — Archify source. Edit this, not the HTML.
 - [`afdns-implementation.json`](afdns-implementation.json) — source for the implementation map.
-- [`png/`](png/) — 2400 px PNG exports of the six draw.io pages.
+- [`png/`](png/) — 2400 px PNG exports of pages 1–6; page 7 has no export yet.
 
 ## Draw.io pages
 
@@ -19,9 +19,11 @@ Three views of the afDNS architecture:
 | 4 | `04-memo-grant-connect.png` | Memo, acceptance, grant issuance, direct connection |
 | 5 | `05-revoke-delist.png` | Revocation, signed-list propagation, delisting, audit |
 | 6 | `06-deployment-trust.png` | Edge tier, write leader, read replica, root trust, tenant deployments |
+| 7 | `07-reference-implementation.png` (pending) | Python modules, MCP/HTTP bindings, SQLite, measured optimization notes |
 
 The draw.io source passes structural validation with **0 errors, 0 warnings**. The validation
-score is **0** (no through-vertex routes, crossings, or overlaps).
+score is **0** (no through-vertex routes, crossings, or overlaps). Page 7 is in the
+`.drawio` source; its PNG is pending because the draw.io CLI is not installed in this environment.
 
 The older extensionless files and `afdns-floorplan.png` in `png/` are earlier exports.
 The numbered `.png` files are the current canonical set.
