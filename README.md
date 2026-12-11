@@ -81,7 +81,7 @@ Organization A                    Organization B
 ## Reference implementation
 
 A runnable build lives in [`impl/`](impl/): SQLite registry, MCP server, HTTP
-API, Python client, CLI, 95 tests, and an experiment harness.
+API, Python client, CLI, 98 tests, and an experiment harness.
 
 ```bash
 cd impl
@@ -112,6 +112,7 @@ walkthroughs, security boundary, and module map are in
 | [`docs/explanations/`](docs/explanations/) | Comparisons, rejected alternatives, and trade-offs behind each decision |
 | [`spec/`](spec/) | Protocol, manifest, discovery, memo, grant, revocation, MCP, errors, security, OpenAPI, schemas |
 | [`impl/`](impl/) | Runnable reference implementation: SQLite registry, MCP server, HTTP API, client, CLI, tests, experiments |
+| [`research/afdns-optimization/`](research/afdns-optimization/) | Measured optimization study, structured results, report, and PDF |
 | [`diagrams/`](diagrams/) | Interactive architecture diagrams, implementation map, and sources |
 
 ## Repository plan
@@ -133,6 +134,7 @@ root registry, its keys, and production operations are not open source.
 - **Engineering:** `docs/architecture.md` → `spec/protocol.md` → `spec/manifest.md` → `spec/memo.md` → `spec/grant.md`
 - **Building and contributing:** `docs/development.md` → `CONTRIBUTING.md`
 - **Running it:** `impl/README.md` → `impl/experiments/RESULTS.md`
+- **Optimizing it:** `research/afdns-optimization/report.md`
 - **Why:** `docs/explanations/README.md` for the decision index
 - **DAWN:** `docs/dawn-profile.md`, provisional
 

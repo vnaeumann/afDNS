@@ -1,0 +1,136 @@
+topic: Optimizing the afDNS Reference Implementation
+project_dir: /mnt/c/Users/venkat/projects/afdns/research/afdns-optimization
+cover:
+  kicker: Deep research report
+  subtitle: Measured bottlenecks and evidence-backed optimizations for the afDNS registry, MCP server, and HTTP control plane.
+  audience: Engineering review
+  label: Scope.
+  note: 'What to change first in the Python/SQLite reference build, what each change buys, and what it costs.'
+items:
+- name: SQLite Concurrency and Write Path
+  category: database
+  description: >
+    The reference implementation uses one SQLite writer, WAL, busy_timeout=5000,
+    a global RLock around writes, and one read-only connection per thread.
+    Baseline on a loopback uvicorn process: 16 concurrent searches p50 91.8 ms
+    versus 4.6 ms for two sequential requests; 16 concurrent grant verifications
+    p50 104.8 ms; 16 concurrent grant issues p50 75.0 ms. Raw SQLite reads with
+    16 Python threads degrade from 0.03 ms to about 11 ms per query. Research
+    the concrete SQLite levers: WAL checkpoint behavior, synchronous mode,
+    cache_size, mmap_size, temp_store, BEGIN IMMEDIATE versus deferred, one
+    connection per thread versus a pool, busy_timeout, read replicas,
+    Litestream, and the point where PostgreSQL or another server database
+    becomes the right answer. Give expected gains with the workload assumptions
+    under which they hold.
+- name: Python Runtime, GIL, and Worker Model
+  category: runtime
+  description: >
+    The service is Python 3.14 with FastAPI/uvicorn, one process, sync registry
+    calls in the anyio threadpool, and cryptography for Ed25519. The measured
+    concurrency penalty is consistent with GIL and thread-scheduling limits.
+    Research the runtime options: free-threaded CPython 3.14, multiple uvicorn
+    workers, process pools, async SQLite clients, threadpool sizing, uvloop and
+    httptools, orjson, and moving CPU-heavy signing/verification to a separate
+    service. Include the cost of each option for a single-node development
+    registry and for a multi-tenant root. Distinguish measured evidence from
+    claims.
+- name: Search Indexing with FTS5
+  category: search
+  description: >
+    Discovery currently uses SQL LIKE over a search_text column plus JSON1
+    filters for capabilities and protocols. With 1,003 manifests, search p50 is
+    4.87 ms and p95 is 5.63 ms; the crossover to unacceptable latency is
+    unmeasured. Research SQLite FTS5 with the trigram tokenizer, external
+    content tables, prefix indexes, BM25 ranking, deterministic tie-breaking,
+    keyset/cursor pagination, partial indexes for visibility, and normalized
+    filter columns. Compare FTS5 with an external index and with PostgreSQL
+    full-text search. Specify the schema and query changes, the expected
+    latency at 10k, 100k, and 1M manifests, and how to keep results
+    deterministic for the same index version.
+- name: MCP Transport and Request Overhead
+  category: mcp
+  description: >
+    MCP 2.3.0 runs stateless Streamable HTTP at /mcp/. A probe measured 4 HTTP
+    requests for client initialize + tools/list + two tools/call requests: one
+    POST each. Each tool call is a separate HTTP request; there is no batching.
+    Research MCP transport overhead and fixes: JSON-RPC batching, HTTP/2 or
+    HTTP/3 multiplexing, keep-alive and connection pooling, SSE versus JSON
+    responses, stateless versus session mode, client-side response caching with
+    ttlMs/cacheScope, server-sent notifications, and the cost of the /mcp to
+    /mcp/ redirect. Include the exact request counts for common client flows and
+    the latency effect of each change.
+- name: Ed25519, JWS, and Canonicalization Hot Path
+  category: crypto
+  description: >
+    Grant issuance and verification are the expensive write and verify steps:
+    the full consent flow is 7 requests and 23.75 ms p50, and grant issuance is
+    the slowest step. Each grant is a compact JWS over canonical JSON; manifests
+    are verified at publish. Research Ed25519 signing and verification cost in
+    cryptography and libsodium, JCS canonicalization cost, JWKS and public-key
+    caching, key lookup, DPoP proof verification, batch verification, hardware
+    acceleration, and HSM/KMS round-trip costs. Quantify what can be cached
+    safely and what must remain per-request. Do not recommend weakening
+    signature or digest rules.
+- name: Grant Verification and Revocation Propagation
+  category: grants
+  description: >
+    Sellers can verify locally or call the optional introspection endpoint.
+    Revocation is a signed full list with a 30-second TTL; the revoke-plus-list
+    flow measures 10.9 ms p50. Research local JWKS and revocation caching, jti
+    replay caches, introspection versus local verification, revocation list
+    deltas, snapshots, Bloom filters, OCSP/CRL lessons, push notifications,
+    and edge caching. Specify how to bound the stale-revocation window and the
+    replay table growth. Include the failure modes when a seller is offline or
+    the list is stale.
+- name: Manifest Resolution and Cache Architecture
+  category: discovery
+  description: >
+    Resolve is 2.30 ms p50 and search plus resolve is 4.56 ms p50 on a local
+    loopback. Manifests are immutable by digest; pointers are mutable and
+    cached for 60 seconds; search results for 30 seconds; the revocation list
+    for 30 seconds. Research ETag and If-None-Match, CDN and reverse-proxy
+    caching, stale-while-revalidate, negative caching, cache keys that respect
+    visibility, and digest re-verification costs. Specify which layers can cache
+    which object, how delisting and revocation invalidate them, and the expected
+    origin offload for a read-heavy deployment.
+- name: SQLite Schema, Indexes, and Data Growth
+  category: storage
+  description: >
+    The database reaches 6.7 MB after 1,000 manifests and the full test and
+    demo flows. Tables include manifests, agents, memos, memo_events, grants,
+    grant_uses, revocations, audit_events, idempotency, and meta. Research
+    partial and covering indexes, normalized filter columns versus JSON1,
+    audit-event partitioning, idempotency-key expiry and cleanup, revocation
+    retention, WAL and VACUUM behavior, and query-plan analysis with EXPLAIN
+    QUERY PLAN. Identify the top indexes by measured benefit and the tables
+    that will grow without bound. Include storage estimates per 100k manifests
+    and per 1M audit events.
+- name: Deployment Topology and Horizontal Scaling
+  category: deployment
+  description: >
+    The current deployment is one uvicorn process and one SQLite file on
+    loopback: no HA, no HSM, no multi-region, and no edge signers. Research the
+    migration path: multiple uvicorn workers, read replicas, PostgreSQL or
+    distributed SQL, a write leader, queue-based audit, delegated edge signers,
+    rate limiting, load shedding, health checks, graceful shutdown, and
+    zero-downtime schema migration. Compare a single beefy node, a read-replica
+    tier, and a full multi-region design. Give the smallest topology that
+    improves the measured 16-worker results without pretending to be the
+    production root.
+- name: Benchmarking, Profiling, and Observability
+  category: observability
+  description: >
+    The current experiment harness measures request counts and p50/p95/p99 for
+    resolve, search, consent, concurrent search, verify, issue, revocation, and
+    MCP. It uses a loopback uvicorn and a 100-iteration warm run; it does not
+    test coordinated omission, sustained load, or resource saturation.
+    Research defensible benchmark design: warmup, closed versus open loop,
+    coordinated omission, load generators, p99 sample sizes, CPU and memory
+    profiling with py-spy and cProfile, SQLite EXPLAIN QUERY PLAN, OpenTelemetry
+    traces and metrics, SLOs and error budgets. Propose the next experiment
+    matrix and the exact metrics that would justify or reject each optimization
+    in this report.
+execution:
+  batch_size: 10
+  items_per_agent: 1
+  output_dir: ./results

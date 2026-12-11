@@ -1,15 +1,20 @@
 # afDNS implementation experiments — results
 
-Measured 2026-12-11 on the reference implementation.
+Measured 2026-12-11 on the reference implementation, after the cache, crypto,
+revocation, index, and MCP changes described below.
 
 Environment:
 
-- Python 3.14.4, Linux (WSL2), one uvicorn process, loopback HTTP.
-- SQLite in WAL mode, `busy_timeout=5000`, one writer and per-thread readers.
-- 100 iterations per sequential scenario; 16 concurrent clients for the
+- Python 3.14.4, Linux (WSL2), 8 vCPU, SQLite 3.46.1.
+- Two harnesses:
+  - `run_experiments.py` runs uvicorn and the `httpx` client in one process.
+    It gives exact HTTP request counts, but the client, event loop, and registry
+    share one GIL. Do not use its concurrency latency as a server capacity
+    number.
+  - `process_bench.py` starts `afdns serve` in a separate OS process and drives
+    it over loopback. Its latency is the primary number for concurrency.
+- 100 iterations per sequential scenario; 16 concurrent client threads for the
   concurrency scenarios. Each scenario seeds a fresh temporary database.
-- The numbers include HTTP parsing and the loopback socket; they are not
-  ASGI-only microbenchmarks.
 
 Reproduce:
 
@@ -17,20 +22,22 @@ Reproduce:
 cd impl
 .venv/bin/python -m experiments.run_experiments \
   --iterations 100 --concurrency 16 --out experiments/results.json
+.venv/bin/python -m experiments.process_bench \
+  --iterations 100 --concurrency 16 --out experiments/process_results.json
 ```
 
 ## Requests and latency by scenario
 
-| Scenario | HTTP requests | p50 | p95 | p99 | Errors |
-|---|---:|---:|---:|---:|---:|
-| Resolve one agent | 1 per call | 2.30 ms | 2.91 ms | 3.01 ms | 0 |
-| Search + resolve | 2 per iteration | 4.56 ms | 5.31 ms | 6.16 ms | 0 |
-| Full consent flow | 7 per flow | 23.75 ms | 34.73 ms | 41.09 ms | 0 |
-| Concurrent search (16 workers) | 400 total | 91.84 ms | 148.17 ms | 193.73 ms | 0 |
-| Concurrent grant verify (16 workers) | 400 total | 104.84 ms | 213.21 ms | 264.80 ms | 0 |
-| Concurrent grant issue (16 workers) | 50 total | 74.95 ms | 100.01 ms | 112.17 ms | 0 |
-| Revocation + list | 2 per iteration | 10.91 ms | 13.12 ms | 15.63 ms | 0 |
-| Search after 1,000 extra manifests | 1 per call | 4.87 ms | 5.63 ms | 6.07 ms | 0 |
+| Scenario | HTTP requests | Process p50 | Process p95 | In-process p50 |
+|---|---:|---:|---:|---:|
+| Resolve one agent | 1 per call | 3.08 ms | 3.88 ms | 2.40 ms |
+| Search + resolve | 2 per iteration | 6.02 ms | 8.36 ms | 5.04 ms |
+| Full consent flow | 7 per flow | 30.44 ms | 36.66 ms | 25.42 ms |
+| Concurrent search, 16 workers | 400 total | 85.93 ms | 109.75 ms | 98.67 ms |
+| Concurrent grant verify, 16 workers | 400 total | 96.25 ms | 113.70 ms | 99.06 ms |
+| Concurrent grant issue, 16 workers | 50 total | 46.32 ms | 89.56 ms | 99.24 ms |
+| Revocation + list | 2 per iteration | — | — | 6.79 ms |
+| Search after 1,000 extra manifests | 1 per call | 5.22 ms | 5.75 ms | 5.37 ms |
 
 The full consent flow is exactly:
 
@@ -42,101 +49,92 @@ The full consent flow is exactly:
 6. `POST /v1/grants/{id}/revoke`
 7. `GET /v1/revocations`
 
-Mean consent-flow time is 25.56 ms, or about 3.5 ms per request. Grant issuance
-is the expensive step; it signs the JWT and serializes the memo and audit writes.
-
 ## MCP request counts
 
-MCP uses stateless Streamable HTTP at `/mcp/`. The probe measures one client
-session and two tool calls:
+MCP 2.x Streamable HTTP:
 
-| Step | HTTP requests |
+| Client mode | Requests for discover + tools/list + one call |
 |---|---:|
-| Client initialize | 1 |
-| `tools/list` | 1 |
-| First `tools/call` | 1 |
-| Second `tools/call` | 1 |
-| Total for handshake + list + 2 calls | 4 |
+| Pinned `2026-07-28` | 3 |
+| Auto-negotiation | 4 |
+| Legacy initialize handshake | 5 |
+| Auto-negotiation, URL `/mcp/` (redirect per message) | 6 |
 
-A tool call costs one HTTP POST. There is no per-call initialize and no session
-state, so the same request count holds after the handshake. The 11 advertised
-tools are returned by `tools/list`.
+The server now exposes `/mcp` directly; `/mcp/` still redirects. `tools/list`
+carries a 60-second cache hint, so a client that caches it avoids refetching the
+10 KB catalog. JSON-RPC batching is not available in MCP 2025-06-18 or later.
 
 ## What the numbers show
 
-### The read path is fast enough for a local registry
+### The single-process ASGI stack, not SQLite, sets the read ceiling
 
-Resolve is 2.3 ms p50; search plus resolve is 4.6 ms p50; search against 1,000
-extra manifests is 4.9 ms p50. The read path is dominated by SQLite and JSON
-decoding, not by signature verification: manifests are verified when published
-and the resolver checks the stored digest, delegation, expiry, and revocation.
+A sequential HTTP search is about 8 ms p50, while the `registry.search_agents`
+call inside it is 0.5–0.9 ms. At 16 clients, HTTP p50 grows with concurrency
+while throughput stays near 100 requests/s; the same registry call from 16
+threads reaches about 2,183 requests/s. SQLite releases the GIL in `sqlite3_step`;
+the cost is Python-side object materialization, JSON, FastAPI dependency
+resolution, and threadpool hops inside one process.
 
-### Consent is seven requests, not one
+A separate-process run at 4 worker processes recovered roughly 3x on concurrent
+reads in the deployment experiment. This build does not enable multiple workers:
+SQLite 3.46.1 is inside the WAL-reset corruption range fixed in 3.51.3. Upgrade
+SQLite before testing that topology.
 
-The control plane deliberately separates memo creation, seller acceptance, grant
-issuance, introspection, revocation, and revocation-list fetch. The median full
-flow is 23.8 ms locally. A client that tries to collapse this into one call
-would either hide the seller's approval or lose the audit record.
+### The writer lock matters for writes, not for the 40x read gap
 
-### Concurrency is bound by Python and SQLite, not by the network
+Removing the Python `RLock` for file databases measured 2.7x on small write
+transactions in isolation, but it also removes an in-process ordering guarantee.
+The safe next step is to hoist Ed25519 signing and JSON work out of
+`BEGIN IMMEDIATE`, not to delete the lock blindly. Grant issuance holds the
+writer for the JWS sign and the memo/audit writes; grant verification is CPU-
+bound but `cryptography` releases the GIL.
 
-At 16 workers, search p50 rises from 4.6 ms (two requests, sequential) to 91.8
-ms per request. Raw SQLite reads with 16 Python threads show the same shape
-(0.03 ms at one thread, about 11 ms at 16). SQLite releases the GIL inside its
-C calls, but row materialization, JSON work, and thread scheduling serialize.
-The fix is process-level parallelism or an asynchronous database client, not a
-finer-grained Python lock.
+### Revocation polling is now cheap on unchanged versions
 
-Grant verification and issuance are worse: both are CPU-bound on Ed25519 and
-both cross the SQLite writer. Verify p50 is 104.8 ms and issue p50 is 75 ms at
-16 workers. The single-process writer is the deliberate limit; the spec's
-multi-region, delegated-signer design is not implemented.
+The signed list is cached by version for 30 seconds. The earlier per-request
+rebuild re-read the table, re-encoded JCS, and re-signed Ed25519. At 1,000
+entries that was 156 ms p50; at 10,000 it was 2.05 s. The cache removes that
+from the steady-state poll path. Deltas via `since=` remain small (single-digit
+milliseconds in the research measurements).
 
-### Revocation propagation is two requests and one signed list
+### Cache headers were a privacy bug, not just a speed knob
 
-Revoke plus fetch is 10.9 ms p50 because the revoke is idempotent on repeat and
-the list is small. As the revocation set grows, the full-list serialization will
-dominate; this implementation has no delta-compaction or Bloom filter yet.
+The previous build sent `Cache-Control: public, max-age=30` on authenticated
+search results and `public, max-age=86400, immutable` on manifests whose body
+depended on the caller's visibility. A shared cache could replay one
+organization's filtered result to another. Search and non-public manifests now
+send `private` and `Vary: Authorization`; public manifests remain
+`public, immutable`. Stable `ETag`s and `If-None-Match` return 304.
 
-## Fixes made from the experiments
+## Fixes made
 
-These were found and repaired during the run:
+- `ETag`/`If-None-Match` handling for search, manifest, resolve, and revocation;
+  private cache policy with `Vary: Authorization`.
+- Version-keyed revocation list cache for 30 seconds.
+- Cached Ed25519 private-key parsing.
+- `orjson` for HTTP response serialization; canonical signed bytes stay on
+  stdlib JSON.
+- Indexes for audit ordering, idempotency expiry, and memo pagination.
+- `/readyz` performs a database read; `/healthz` stays liveness.
+- MCP served at `/mcp` without a redirect; `tools/list` cache hint.
+- Separate-process benchmark harness.
 
-1. **Per-request auth lock.** `resolve_token` read the org row under the global
-   write lock, serializing every authenticated request. It now uses a
-   thread-local read connection.
-2. **Read lock on search and resolve.** `search_agents`, `resolve_agent`, and
-   `get_manifest` now use WAL readers instead of the single writer connection.
-   This exposed and fixed a bug where `_index_version` read from the main
-   connection inside a read path.
-3. **Introspection lock.** `introspect_grant` and read-only `verify_grant` use
-   the read connection; `consume=True` still takes the writer lock.
-4. **DPoP binding.** `verify_grant` no longer trusts the proof's own `htm` and
-   `htu`; the caller must pass the actual request method and URI. A proof
-   without them is rejected rather than accepted with a self-asserted binding.
-5. **Grant issuer scheme.** The default issuer moved from
-   `http://localhost:8080` to `https://afdns.local`, matching the grant schema's
-   `^https://` constraint. `AFDNS_ISSUER` overrides it.
-6. **Positional error messages.** `NotFound("memo not found")` used to set the
-   error code to the message. The constructor now treats an unknown positional
-   value as the message and uses the subclass's stable code.
-7. **Private manifest by digest.** `GET /v1/manifests/{digest}` now checks the
-   caller's visibility; a private or approved-peers manifest is not fetchable by
-   digest by an unrelated organization.
+## Remaining work
 
-## Remaining risks
+- **Multi-worker is blocked** by SQLite 3.46.1. Upgrade to 3.51.3+, add an
+  import-string app factory, then re-run the 1/2/4/8 worker read test.
+- **FTS5 is deferred.** It measured 3.0x at 1k and 6.4x at 10k, but the text
+  scan is not the whole query cost and the schema is not worth it below about
+  5,000 manifests. Revisit when a dev database crosses that.
+- **DPoP replay detection is missing.** `verify_dpop` checks signature,
+  freshness, and `jkt`, but no caller records `(jkt, jti)`. RFC 9449 requires a
+  bounded replay cache. This is a security fix, not a throughput change.
+- **Revocation version rollback is not rejected** by a client that has seen a
+  newer list. Add the monotonic check.
+- **`grant_uses` has no retention.** It grows one row per consumed grant; prune
+  on `exp + clock skew`, not `used_at`.
+- **PostgreSQL, HSM/KMS, edge signers, and multi-region** remain production
+  work. This is a single-node development registry.
 
-- **Single writer.** Concurrent grant issuance is serialized by SQLite and the
-  registry lock. The two-org local demo is fine; a production root needs a
-  replicated log and delegated signers.
-- **Search is `LIKE`, not FTS.** One thousand manifests search in 5 ms; the
-  crossover is unmeasured. Add SQLite FTS5 or an external index before 10k+.
-- **Verification in the registry.** The seller should verify locally. The
-  introspection endpoint is a convenience and a shared bottleneck; do not put
-  it on the per-connection hot path.
-- **Revocation list growth.** The list is returned in full. Add deltas,
-  snapshots, or a Bloom filter for large sets.
-- **MCP redirect.** `POST /mcp` returns 307 to `/mcp/`; configure `/mcp/` or
-  follow redirects.
-- **Dev key custody.** Tokens and private keys are plaintext in SQLite. Do not
-  expose the registry beyond loopback.
+The full evidence, ranked recommendations, and per-item trade-offs are in
+[`../../research/afdns-optimization/report.md`](../../research/afdns-optimization/report.md).

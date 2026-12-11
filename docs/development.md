@@ -88,7 +88,7 @@ Build by dependency, not by repository:
 | 6 | Grant issuance and local verification | Implemented in `impl/` |
 | 7 | Revocation list and propagation | Implemented in `impl/` |
 | 8 | MCP adapter | Implemented in `impl/` |
-| 9 | Conformance suite, written alongside steps 1–7 | 95 tests in `impl/tests/` |
+| 9 | Conformance suite, written alongside steps 1–7 | 98 tests in `impl/tests/` |
 | 10 | Two-org pilot | Local two-org demo exists; no external pilot |
 | 11 | Operated root: HSM, admission, delisting, audit, edge signers | Not implemented |
 

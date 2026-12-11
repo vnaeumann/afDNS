@@ -147,7 +147,7 @@ a load generator. Do not add Locust/k6 until the functional suite is stable.
 6. The test suite runs without the operated root or any paid service.
 7. The README states “not load-tested” and makes no scale claim.
 
-Status: 95 tests pass against the local registry in `impl/`. The concurrency
+Status: 98 tests pass against the local registry in `impl/`. The concurrency
 experiments are in [`../impl/experiments/RESULTS.md`](../impl/experiments/RESULTS.md);
 they are measurements, not service-level commitments.
 

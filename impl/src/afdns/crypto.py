@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
+
 import base64
 import hashlib
 import hmac
@@ -60,6 +62,13 @@ def _load_private_key(private_pem: str | bytes) -> Ed25519PrivateKey:
     return key
 
 
+@lru_cache(maxsize=256)
+def _cached_private_key(private_pem: str) -> Ed25519PrivateKey:
+    if isinstance(private_pem, bytes):
+        private_pem = private_pem.decode("ascii")
+    return _load_private_key(private_pem)
+
+
 def _public_key_from_jwk(jwk: dict[str, Any]) -> Ed25519PublicKey:
     if not isinstance(jwk, dict):
         raise ValueError("JWK must be an object")
@@ -87,7 +96,7 @@ def generate_key() -> tuple[str, dict[str, str]]:
 
 def public_jwk_from_private_pem(private_pem: str | bytes) -> dict[str, str]:
     """Derive the public JWK (with kid) from a stored private PEM."""
-    return _public_jwk(_load_private_key(private_pem).public_key())
+    return _public_jwk(_cached_private_key(private_pem).public_key())
 
 
 def jwk_thumbprint(jwk: dict[str, Any]) -> str:
@@ -114,7 +123,7 @@ def _sign_compact(
     header_b64 = _b64url_encode(canonical.canonical_bytes(header))
     payload_b64 = _b64url_encode(canonical.canonical_bytes(payload))
     signing_input = f"{header_b64}.{payload_b64}".encode("ascii")
-    signature = _load_private_key(private_pem).sign(signing_input)
+    signature = _cached_private_key(private_pem).sign(signing_input)
     return f"{header_b64}.{payload_b64}.{_b64url_encode(signature)}"
 
 
@@ -131,7 +140,7 @@ def sign_jws(
     header_b64 = _b64url_encode(canonical.canonical_bytes(header))
     payload_b64 = _b64url_encode(bytes(payload))
     signing_input = f"{header_b64}.{payload_b64}".encode("ascii")
-    signature = _load_private_key(private_pem).sign(signing_input)
+    signature = _cached_private_key(private_pem).sign(signing_input)
     return f"{header_b64}.{payload_b64}.{_b64url_encode(signature)}"
 
 

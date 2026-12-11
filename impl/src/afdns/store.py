@@ -122,6 +122,8 @@ CREATE TABLE IF NOT EXISTS memos (
 );
 CREATE INDEX IF NOT EXISTS memos_buyer ON memos(buyer_org, created_ts);
 CREATE INDEX IF NOT EXISTS memos_seller ON memos(seller_org, created_ts);
+CREATE INDEX IF NOT EXISTS memos_buyer_order ON memos(buyer_org, created_ts DESC, memo_id DESC);
+CREATE INDEX IF NOT EXISTS memos_seller_order ON memos(seller_org, created_ts DESC, memo_id DESC);
 CREATE INDEX IF NOT EXISTS memos_state ON memos(state, expires_ts);
 
 CREATE TABLE IF NOT EXISTS memo_events (
@@ -209,6 +211,7 @@ CREATE INDEX IF NOT EXISTS audit_actor ON audit_events(actor_org, ts);
 CREATE INDEX IF NOT EXISTS audit_target ON audit_events(target_org, ts);
 CREATE INDEX IF NOT EXISTS audit_memo ON audit_events(memo_id, ts);
 CREATE INDEX IF NOT EXISTS audit_grant ON audit_events(grant_id, ts);
+CREATE INDEX IF NOT EXISTS audit_ts ON audit_events(ts DESC, seq DESC);
 
 CREATE TABLE IF NOT EXISTS idempotency (
     scope        TEXT NOT NULL,
@@ -219,6 +222,7 @@ CREATE TABLE IF NOT EXISTS idempotency (
     created_ts   INTEGER NOT NULL,
     PRIMARY KEY (scope, key)
 );
+CREATE INDEX IF NOT EXISTS idempotency_created ON idempotency(created_ts);
 
 CREATE TABLE IF NOT EXISTS meta (
     key   TEXT PRIMARY KEY,

@@ -73,9 +73,13 @@ map, and security boundary.
 
 ## HTTP walkthrough
 
-Every `/v1` route takes a bearer token. The JWKS document and `/healthz` are
-public; `/__stats` is a dev-only counter endpoint. The token identifies the
-calling organization. Run these in one shell so the variables carry over.
+Every `/v1` route takes a bearer token. The JWKS document, `/healthz`, and
+`/readyz` are public; `/__stats` is a dev-only counter endpoint. The token
+identifies the calling organization. `/healthz` is process liveness;
+`/readyz` performs a real database read. Responses with an `ETag` return `304`
+when the request carries a matching `If-None-Match`. Search results and
+non-public manifests use `Cache-Control: private` plus `Vary: Authorization`.
+Run these in one shell so the variables carry over.
 
 ```bash
 export BASE=http://127.0.0.1:8080
@@ -255,8 +259,9 @@ Streamable HTTP client configuration:
 Some clients call the transport type `http`; the URL and the bearer header are
 what matter. The endpoint is stateless: no `Mcp-Session-Id` is required, and
 state is referenced by explicit memo or grant IDs, not by the transport
-session. The ASGI mount uses `/mcp/`; `POST /mcp` returns a 307 that same-origin
-MCP clients follow, so either URL works with the Python SDK.
+session. `POST /mcp` is the direct endpoint; an older `/mcp/` path returns a
+307. A client that pins the modern protocol version (`2026-07-28`) saves one
+`server/discover` round trip; auto-negotiation is the portable default.
 
 Stdio configuration, acting as one organization by default:
 
@@ -371,13 +376,45 @@ and verified locally by the seller. afDNS is not in the session after issuance.
 - **UAP has no payment semantics.** There is no settlement, refund, GST, or
   chargeback in this implementation.
 
+## Optimizations applied
+
+- Conditional GET: `ETag`/`If-None-Match` returns `304` for stable search,
+  manifest, resolve, and revocation responses.
+- Cache safety: authenticated search and non-public manifests use
+  `Cache-Control: private` with `Vary: Authorization`; the previous unconditional
+  `public` header could let a shared cache replay one organization's result.
+- Ed25519 private keys are parsed once and cached; signing no longer reloads
+  the PEM for every grant.
+- Response serialization uses `orjson`; the measured 5 KB search payload
+  serialized about 13x faster, and the canonical bytes used for signatures stay
+  on stdlib JSON.
+- The signed revocation list is cached by version for 30 s, so repeated polls
+  do not rebuild and re-sign an unchanged list.
+- Added indexes for audit ordering, idempotency expiry, and memo pagination.
+- `/readyz` checks the database; `/healthz` remains process liveness.
+- MCP is served directly at `/mcp` (no redirect), and `tools/list` carries a
+  60 s cache hint.
+
+Not applied, for this single-node dev build:
+
+- Multiple uvicorn workers. The bundled SQLite is 3.46.1, inside the
+  WAL-reset corruption range fixed in 3.51.3. Upgrade SQLite before running
+  multiple writers against one file.
+- FTS5 and external search. Discovery is 4.9 ms p50 at 1,000 manifests; the
+  measured crossover is not relevant for a dev database.
+- PostgreSQL, HSM/KMS, edge signers, and multi-region topology. Those are
+  production concerns, not laptop-dev changes.
+
+See [`research/afdns-optimization/`](../research/afdns-optimization/) for the
+evidence and the deferred items.
+
 ## Tests
 
 ```bash
 .venv/bin/python -m pytest
 ```
 
-95 tests pass at this revision: 19 core, 45 registry, 7 MCP, 21 HTTP, and 3
+98 tests pass at this revision: 19 core, 45 registry, 7 MCP, 24 HTTP, and 3
 schema-sync checks. A single area:
 
 ```bash

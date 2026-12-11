@@ -186,34 +186,25 @@ def issue_grant(client: httpx.Client, ctx: dict[str, Any], memo_id: str) -> dict
     return r.json()
 
 
-async def _mcp_probe(base_url: str, token: str, counter: CountingMiddleware) -> dict[str, Any]:
+async def _mcp_probe(base_url: str, token: str) -> dict[str, Any]:
     import httpx
     from mcp import Client
     from mcp.client.streamable_http import streamable_http_client
 
     async with httpx.AsyncClient(headers={"Authorization": f"Bearer {token}"}) as http:
-        transport = streamable_http_client(f"{base_url}/mcp/", http_client=http)
-        counter.reset()
+        before = (await http.get(f"{base_url}/__stats")).json()["requests"]
+        transport = streamable_http_client(f"{base_url}/mcp", http_client=http)
         async with Client(transport) as client:
-            handshake_requests = counter.count
-            counter.reset()
             tools = await client.list_tools()
-            list_requests = counter.count
-            counter.reset()
             first = await client.call_tool("search_agents", {"capability": "dispute.resolve"})
-            first_requests = counter.count
-            counter.reset()
             second = await client.call_tool("search_agents", {"capability": "kyc.verify"})
-            second_requests = counter.count
-            return {
-                "tools": len(tools.tools),
-                "is_error": bool(first.is_error or second.is_error),
-                "handshake_requests": handshake_requests,
-                "list_requests": list_requests,
-                "first_call_requests": first_requests,
-                "second_call_requests": second_requests,
-                "total_requests": handshake_requests + list_requests + first_requests + second_requests,
-            }
+        after = (await http.get(f"{base_url}/__stats")).json()["requests"]
+        # The two /__stats calls are part of the delta.
+        return {
+            "tools": len(tools.tools),
+            "is_error": bool(first.is_error or second.is_error),
+            "server_requests": after - before - 2,
+        }
 
 
 def run(iterations: int, concurrency: int) -> dict[str, Any]:
@@ -438,7 +429,7 @@ def run(iterations: int, concurrency: int) -> dict[str, Any]:
             # 9. MCP lifecycle: handshake, list, first call, second call
             try:
                 results["mcp_probe"] = asyncio.run(
-                    _mcp_probe(url, ctx["token_a"], counter)
+                    _mcp_probe(url, ctx["token_a"])
                 )
             except Exception as exc:  # noqa: BLE001 - experiment reports failure
                 results["mcp_probe"] = {

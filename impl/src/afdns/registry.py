@@ -11,9 +11,11 @@ managed KMS for a real root.
 
 from __future__ import annotations
 
+import copy
 import hmac
 import secrets
 import sqlite3
+import time
 from collections.abc import Callable, Mapping
 from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
@@ -85,6 +87,7 @@ class Registry:
         self._clock = clock or timeutil.now
         self._store = Store(db_path)
         self._lock = self._store.lock
+        self._revocation_cache: tuple[int, float, dict] | None = None
         with self._store.tx() as conn:
             if self._store.get_meta("index_version") is None:
                 self._store.set_meta(conn, "index_version", ids.new_id("idx"))
@@ -260,6 +263,12 @@ class Registry:
                 record = self._org_record(conn, org_id)
                 record["token"] = token
                 return record
+
+    def ping(self) -> bool:
+        """Readiness probe: a real read from the configured database."""
+        with self._read_conn() as conn:
+            conn.execute("SELECT 1").fetchone()
+        return True
 
     def get_org(self, org_id) -> dict:
         with self._lock:
@@ -1003,6 +1012,12 @@ class Registry:
             isinstance(since, bool) or not isinstance(since, int) or since < 0
         ):
             raise AfdnsError("invalid_request", "since must be a non-negative integer")
+        if since is None:
+            with self._read_conn() as conn:
+                current = revocation_mod.current_version(conn)
+            cached = self._revocation_cache
+            if cached is not None and cached[0] == current and time.monotonic() < cached[1]:
+                return copy.deepcopy(cached[2])
         with self._lock:
             now = self._now()
             with self._store.tx() as conn:
@@ -1022,6 +1037,8 @@ class Registry:
             obj["signature"] = revocation_mod.sign_list(
                 obj, root["private_pem"], root["kid"]
             )
+            if since is None:
+                self._revocation_cache = (version, time.monotonic() + 30.0, obj)
             return obj
 
     def delist_org(self, org_id, reason_code="org_delisted") -> dict:

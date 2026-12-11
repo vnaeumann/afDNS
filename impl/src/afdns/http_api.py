@@ -18,6 +18,8 @@ from collections import Counter, deque
 from contextlib import asynccontextmanager
 from typing import Any, Literal
 
+import orjson
+
 from fastapi import Body, Depends, FastAPI, Header, Path, Query, Request, Response
 from fastapi.exceptions import RequestValidationError
 from starlette.datastructures import Headers
@@ -65,11 +67,14 @@ def _json(
     status_code: int = 200,
     cache_control: str | None = None,
     etag: str | None = None,
+    vary: str | None = None,
 ) -> Response:
-    body = json.dumps(payload, separators=(",", ":"), ensure_ascii=False).encode()
+    body = orjson.dumps(payload)
     headers: dict[str, str] = {}
     if cache_control:
         headers["Cache-Control"] = cache_control
+    if vary:
+        headers["Vary"] = vary
     if etag is None:
         etag = '"' + hashlib.sha256(body).hexdigest() + '"'
     if etag:
@@ -228,6 +233,50 @@ class _RequestIdMiddleware:
         await self.app(scope, receive, send_wrapper)
 
 
+class _ConditionalMiddleware:
+    """Turn a matching ``If-None-Match`` into a 304 with no body."""
+
+    def __init__(self, app: Any) -> None:
+        self.app = app
+
+    async def __call__(self, scope: dict, receive: Any, send: Any) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        incoming = Headers(scope=scope).get("if-none-match", "")
+        tags = {part.strip() for part in incoming.split(",") if part.strip()}
+        if not tags:
+            await self.app(scope, receive, send)
+            return
+        suppressed = False
+
+        async def send_wrapper(message: dict) -> None:
+            nonlocal suppressed
+            if message["type"] == "http.response.start":
+                if message["status"] == 200:
+                    raw = message.get("headers", [])
+                    etag = next(
+                        (value.decode("latin-1") for key, value in raw if key.lower() == b"etag"),
+                        None,
+                    )
+                    if etag and ("*" in tags or etag in tags):
+                        message["status"] = 304
+                        message["headers"] = [
+                            (key, value)
+                            for key, value in raw
+                            if key.lower() not in (b"content-length", b"content-type")
+                        ]
+                        suppressed = True
+            elif message["type"] == "http.response.body" and suppressed:
+                if message.get("more_body"):
+                    return
+                await send({"type": "http.response.body", "body": b"", "more_body": False})
+                return
+            await send(message)
+
+        await self.app(scope, receive, send_wrapper)
+
+
 def _require_fields(body: dict[str, Any], fields: tuple[str, ...], what: str) -> None:
     missing = [name for name in fields if name not in body]
     if missing:
@@ -259,7 +308,7 @@ def _mcp_lifespan(mcp_app: Any):
     return lifespan
 
 
-def create_app(registry: Any, mcp_app: Any = None) -> FastAPI:
+def create_app(registry: Any, mcp_app: Any = None, *, mcp_mount_path: str = "/mcp") -> FastAPI:
     """Build the FastAPI application around a ``Registry``."""
 
     stats = _RequestStats()
@@ -269,6 +318,7 @@ def create_app(registry: Any, mcp_app: Any = None) -> FastAPI:
         lifespan=_mcp_lifespan(mcp_app) if mcp_app is not None else None,
     )
     app.add_middleware(_StatsMiddleware, stats)
+    app.add_middleware(_ConditionalMiddleware)
     app.add_middleware(_RequestIdMiddleware)
 
     def actor(request: Request) -> str:
@@ -349,7 +399,11 @@ def create_app(registry: Any, mcp_app: Any = None) -> FastAPI:
             limit=limit,
             viewer_org=org,
         )
-        return _json(result, cache_control="public, max-age=30")
+        cache_scope = result.get("cacheScope", "private")
+        cache_control = (
+            "public, max-age=30" if cache_scope == "public" else "private, max-age=30"
+        )
+        return _json(result, cache_control=cache_control, vary="Authorization")
 
     @app.get(
         "/v1/agents/{org_id}/{agent_id}",
@@ -365,7 +419,12 @@ def create_app(registry: Any, mcp_app: Any = None) -> FastAPI:
         result = registry.resolve_agent(
             build_agent_ref(org_id, agent_id), protocol=protocol, viewer_org=org
         )
-        return _json(result)
+        return _json(
+            result,
+            cache_control="private, max-age=30, must-revalidate",
+            etag='"' + result["digest"] + '"',
+            vary="Authorization",
+        )
 
     @app.get(
         "/v1/manifests/{digest}",
@@ -374,10 +433,18 @@ def create_app(registry: Any, mcp_app: Any = None) -> FastAPI:
     )
     def get_manifest(digest: str = Path(pattern=_DIGEST_PATTERN), org: str = Org) -> Response:
         result = registry.get_manifest(digest, viewer_org=org)
+        visibility = (result.get("manifest") or {}).get("visibility")
+        if visibility == "public":
+            return _json(
+                result,
+                cache_control="public, max-age=3600, immutable",
+                etag='"' + digest + '"',
+            )
         return _json(
             result,
-            cache_control="public, max-age=86400, immutable",
+            cache_control="private, max-age=60",
             etag='"' + digest + '"',
+            vary="Authorization",
         )
 
     # -- memos -------------------------------------------------------------
@@ -534,7 +601,11 @@ def create_app(registry: Any, mcp_app: Any = None) -> FastAPI:
     @app.get("/v1/revocations", tags=["revocation"], operation_id="listRevocations")
     def revocations(since: int | None = Query(None, ge=0), org: str = Org) -> Response:
         result = registry.revocation_list(since=since)
-        return _json(result, cache_control="public, max-age=30, must-revalidate")
+        return _json(
+            result,
+            cache_control="public, max-age=30, must-revalidate",
+            etag='"' + str(result.get("version", 0)) + '"',
+        )
 
     @app.get("/.well-known/afdns/jwks.json", tags=["keys"], operation_id="getJwks")
     def jwks() -> Response:
@@ -544,12 +615,20 @@ def create_app(registry: Any, mcp_app: Any = None) -> FastAPI:
     def healthz() -> Response:
         return _json({"status": "ok", "version": __version__}, etag="")
 
+    @app.get("/readyz", include_in_schema=False)
+    def readyz() -> Response:
+        try:
+            registry.ping()
+        except Exception:  # noqa: BLE001 - readiness must not leak internals
+            return _json({"status": "unavailable"}, status_code=503, etag="")
+        return _json({"status": "ready"}, etag="")
+
     @app.get("/__stats", include_in_schema=False)
     def request_stats() -> Response:
         return _json(stats.snapshot(), etag="")
 
     if mcp_app is not None:
-        app.mount("/mcp", mcp_app, name="mcp")
+        app.mount(mcp_mount_path, mcp_app, name="mcp")
 
     return app
 
@@ -561,12 +640,12 @@ def create_combined_app(registry: Any, *, host: str = "127.0.0.1") -> FastAPI:
 
     mcp = create_mcp(registry)
     mcp_app = mcp.streamable_http_app(
-        streamable_http_path="/",
+        streamable_http_path="/mcp",
         stateless_http=True,
         json_response=True,
         host=host,
     )
-    return create_app(registry, mcp_app=mcp_app)
+    return create_app(registry, mcp_app=mcp_app, mcp_mount_path="/")
 
 
 __all__ = ["create_app", "create_combined_app"]

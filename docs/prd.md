@@ -243,7 +243,7 @@ publishes it in a service description.
 6. No document claims production scale, payment support, or DAWN adoption.
 
 Status: all six criteria are met by this draft and the `impl/` reference build.
-The build adds 95 tests and an experiment report; it does not change the
+The build adds 98 tests and an experiment report; it does not change the
 documentation-phase scope.
 
 ## 9. Open decisions

@@ -517,6 +517,67 @@ def test_connection_report(world: SimpleNamespace) -> None:
 # -- problem shape, request ids, stats -----------------------------------
 
 
+def test_private_manifest_cache_headers_and_visibility(world: SimpleNamespace) -> None:
+    manifest = _manifest(
+        world.bank_b["org_id"],
+        ids.new_id("agt"),
+        display_name="Private Agent",
+        capability="private.work",
+    )
+    manifest["visibility"] = "private"
+    published = world.registry.publish_manifest(world.bank_b["org_id"], manifest)
+
+    hidden = world.client.get(
+        f"/v1/manifests/{published['digest']}", headers=world.buyer_headers
+    )
+    assert hidden.status_code == 404
+
+    visible = world.client.get(
+        f"/v1/manifests/{published['digest']}", headers=world.seller_headers
+    )
+    assert visible.status_code == 200
+    assert "private" in visible.headers["cache-control"]
+    assert "authorization" in visible.headers["vary"].lower()
+
+    search = world.client.get("/v1/agents", headers=world.seller_headers)
+    assert "private" in search.headers["cache-control"]
+    assert "authorization" in search.headers["vary"].lower()
+
+
+def test_conditional_get_returns_304(world: SimpleNamespace) -> None:
+    first = world.client.get(
+        f"/v1/manifests/{world.agent['digest']}", headers=world.buyer_headers
+    )
+    assert first.status_code == 200
+    etag = first.headers["etag"]
+
+    again = world.client.get(
+        f"/v1/manifests/{world.agent['digest']}",
+        headers={**world.buyer_headers, "If-None-Match": etag},
+    )
+    assert again.status_code == 304
+    assert again.content == b""
+    assert again.headers["etag"] == etag
+
+    search = world.client.get(
+        "/v1/agents", params={"query": "dispute"}, headers=world.buyer_headers
+    )
+    search_etag = search.headers["etag"]
+    cached = world.client.get(
+        "/v1/agents",
+        params={"query": "dispute"},
+        headers={**world.buyer_headers, "If-None-Match": search_etag},
+    )
+    assert cached.status_code == 304
+    assert cached.content == b""
+
+
+def test_readyz_reads_the_database(world: SimpleNamespace) -> None:
+    response = world.client.get("/readyz")
+    assert response.status_code == 200
+    assert response.json()["status"] == "ready"
+
+
 def test_unknown_route_and_wrong_method_are_problems(world: SimpleNamespace) -> None:
     _assert_problem(world.client.get("/v1/nope"), status=404, code="not_found")
     _assert_problem(world.client.get("/v1/grants"), status=405, code="method_not_allowed")

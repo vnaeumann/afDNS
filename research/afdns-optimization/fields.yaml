@@ -1,0 +1,64 @@
+# OUTPUT CONTRACT
+#
+# The per-item JSON must be FLAT: every field below is a top-level key.
+# Every field is required. If a field does not apply, write "not_applicable".
+# If it applies but cannot be established, write "unknown" and list the field
+# in the `uncertain` array. `sources` is a list of "Title — URL" strings.
+# All values in English. Use exact numbers, names, versions, and dates.
+
+topic: "Optimizing the afDNS Reference Implementation"
+output_contract: "flat JSON, all fields top-level, all fields present"
+
+fields:
+  identity:
+    - name: item
+      description: "Exact item name copied from outline.yaml."
+      required: true
+    - name: category
+      description: "The outline item category: database, runtime, search, mcp, crypto, grants, discovery, storage, deployment, or observability."
+      required: true
+    - name: priority
+      description: "One of P0 (do first, measured bottleneck), P1 (clear next step), P2 (later or conditional). Justify in the optimization field."
+      required: true
+
+  diagnosis:
+    - name: problem
+      description: "The specific bottleneck or risk in the afDNS reference implementation, with the measured baseline from outline.yaml or impl/experiments/RESULTS.md. One paragraph."
+      required: true
+    - name: current_baseline
+      description: "The exact measured or observed baseline for this item: latency, requests, throughput, storage, or a precise 'not measured'. Do not invent a number."
+      required: true
+    - name: root_cause
+      description: "The mechanism that causes the baseline: lock contention, GIL, query plan, protocol round trips, crypto cost, index choice, cache miss, or an unknown. Separate evidence from hypothesis."
+      required: true
+
+  optimization:
+    - name: optimization
+      description: "The recommended change or ranked set of changes. Name the exact library, pragma, index, protocol feature, or architecture. Explain the mechanism, not just the label."
+      required: true
+    - name: expected_gain
+      description: "Expected improvement with the workload assumption and confidence: latency, throughput, storage, or request count. Use a range when the evidence is indirect. State 'not quantified' when no defensible estimate exists."
+      required: true
+    - name: implementation_steps
+      description: "Concrete steps for this repository: files or modules under impl/src/afdns, schema or migration changes, API changes, tests, and a rollback point. 4-8 steps."
+      required: true
+    - name: tradeoffs
+      description: "What the change costs: complexity, dependencies, memory, consistency, operational surface, security, or migration risk. Name the conditions under which the cost is not worth it."
+      required: true
+    - name: risks
+      description: "Failure modes introduced by the change: correctness, security, stale data, write amplification, lock inversion, compatibility, or observability gaps. Include the detection signal."
+      required: true
+    - name: effort
+      description: "Implementation effort for this repository: S (under a day), M (1-3 days), L (1-2 weeks), XL (more than two weeks), with the main work item named."
+      required: true
+
+  evidence:
+    - name: evidence
+      description: "The strongest evidence: benchmark, official documentation, paper, or production report. State what it proves and what it does not prove. Distinguish vendor claims from independent measurements."
+      required: true
+    - name: benchmark_method
+      description: "How the recommendation should be validated in this repo: workload, warmup, iterations, concurrency, metrics, and accept/reject threshold. If the source used a different method, name the difference."
+      required: true
+    - name: sources
+      description: "3-5 independent sources as 'Title — URL'. Prefer primary documentation, papers, and official repositories over blog summaries. Every source must be real and reachable."
+      required: true

@@ -352,7 +352,7 @@ development registry, not the operated root.
 | HSM/KMS and root key custody | — | Not implemented |
 | Multi-region, edge signers, transparency log | — | Not implemented |
 
-Verification: 95 tests in `impl/tests/`; request counts and latency in
+Verification: 98 tests in `impl/tests/`; request counts and latency in
 [`../impl/experiments/RESULTS.md`](../impl/experiments/RESULTS.md). The local
 implementation keeps keys in SQLite and runs one writer; those are explicit
 development limits, not production claims.

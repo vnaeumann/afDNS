@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from mcp.server.caching import CacheHint
 from mcp.server.mcpserver import Context, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
@@ -32,6 +33,10 @@ def create_mcp(registry: Registry, *, default_org: str | None = None) -> MCPServ
             "proof-of-possession bound; a successful call does not prove the "
             "seller enforced the scope."
         ),
+        cache_hints={
+            "tools/list": CacheHint(ttl_ms=60000, scope="private"),
+            "server/discover": CacheHint(ttl_ms=60000, scope="private"),
+        },
     )
 
     def call(ctx: Context, method, **kwargs: Any) -> dict[str, Any]:
