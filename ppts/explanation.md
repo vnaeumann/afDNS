@@ -6,9 +6,10 @@
 **Purpose:** agree on the control-plane boundary and the next artifact, not to sell a finished marketplace.
 
 **Status (2026-12-11):** the reference implementation now exists in
-[`../impl/`](../impl/). This deck still describes the plan; slides 10–11 should
-be read with the implementation status in `../docs/development.md` §3. The
-HTML, PPTX, and PDF were not regenerated for this update.
+[`../impl/`](../impl/). Phase 01 (spec), 02 (MCP control plane), and 03 (dev
+registry) are implemented; phase 04 has the conformance tests but no external
+pilot; phase 05 (operated root and DAWN) is not implemented. This deck still
+describes the plan, and its HTML, PPTX, and PDF were not regenerated.
 
 ## How to run it
 

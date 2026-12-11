@@ -1,3 +1,5 @@
+**Snapshot note:** the ten item files were produced before the final optimization pass. Their quoted baselines are the pre-optimization run; current measurements are in [`../../impl/experiments/RESULTS.md`](../../impl/experiments/RESULTS.md). The request counts, root causes, and recommendations remain the reference; absolute latency values differ.
+
 This report covers the afDNS reference implementation on a single development laptop. It is not a production capacity study. The measured baseline and the recommendations are for the SQLite/Python build in `impl/`, not for the operated multi-region root described in the specification.
 
 ## What the measurements changed

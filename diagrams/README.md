@@ -1,6 +1,6 @@
 # Diagrams
 
-Three diagram artifacts:
+Three diagrams and their sources:
 
 - [`afdns-architecture.html`](afdns-architecture.html) — self-contained interactive Archify diagram. Good for reading and presenting.
 - [`afdns-implementation.html`](afdns-implementation.html) — reference-implementation module map: MCP, HTTP, registry, crypto, SQLite, audit.
