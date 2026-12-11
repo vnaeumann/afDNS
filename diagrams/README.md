@@ -1,12 +1,13 @@
 # Diagrams
 
-Three views of the afDNS architecture:
+Three diagram artifacts:
 
 - [`afdns-architecture.html`](afdns-architecture.html) — self-contained interactive Archify diagram. Good for reading and presenting.
 - [`afdns-implementation.html`](afdns-implementation.html) — reference-implementation module map: MCP, HTTP, registry, crypto, SQLite, audit.
 - [`afdns-floorplan.drawio`](afdns-floorplan.drawio) — editable draw.io floorplan, seven pages. Good for editing and export.
 - [`afdns-architecture.json`](afdns-architecture.json) — Archify source. Edit this, not the HTML.
 - [`afdns-implementation.json`](afdns-implementation.json) — source for the implementation map.
+- [`afdns-implementation.ir.json`](afdns-implementation.ir.json) — Diagram IR source for draw.io page 7.
 - [`png/`](png/) — 2400 px PNG exports of pages 1–6; page 7 has no export yet.
 
 ## Draw.io pages
@@ -25,8 +26,7 @@ The draw.io source passes structural validation with **0 errors, 0 warnings**. T
 score is **0** (no through-vertex routes, crossings, or overlaps). Page 7 is in the
 `.drawio` source; its PNG is pending because the draw.io CLI is not installed in this environment.
 
-The older extensionless files and `afdns-floorplan.png` in `png/` are earlier exports.
-The numbered `.png` files are the current canonical set.
+The numbered `.png` files are the canonical set; page 7 has no export yet.
 
 ## Archify
 
@@ -37,8 +37,8 @@ Control-plane view:
 - Artifact SHA-256: `b966a200fa8a5761cac73fe4bdb65d420ef7e99be5f2bed761ff43ec00f351a8`
 - Artifact size: 817,219 bytes
 - Browser check for this revision: not run; Chrome/Chromium is unavailable in
-  the build environment. The checked-in `afdns-architecture.visual-check.*`
-  sidecars were captured for the previous artifact and are stale evidence.
+  the build environment. The previous sidecars were removed rather than left as
+  stale evidence.
 - Perceptual review: the previous revision passed at 1440×900, 1600×1000,
   1920×1080, and 2048×1320. Re-run `visual-check` after the card update.
 
