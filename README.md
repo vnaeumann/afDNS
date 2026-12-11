@@ -1,7 +1,7 @@
 # afDNS
 
-**Status:** v0.1.0-draft documentation. No implementation yet.
-**Date:** 2026-11-20
+**Status:** v0.1.0-draft specification with a runnable reference implementation in [`impl/`](impl/).
+**Date:** 2026-11-20 (implementation added 2026-12-11)
 **License:** Apache-2.0
 **Initial operator:** NPCI
 
@@ -78,6 +78,25 @@ Organization A                    Organization B
    implementations are open source. The root keys, admission, and delisting
    policy are operated by the root authority.
 
+## Reference implementation
+
+A runnable build lives in [`impl/`](impl/): SQLite registry, MCP server, HTTP
+API, Python client, CLI, 95 tests, and an experiment harness.
+
+```bash
+cd impl
+uv venv
+uv pip install --python .venv/bin/python -e '.[dev]'
+.venv/bin/afdns init --db afdns.db
+.venv/bin/afdns seed --db afdns.db
+.venv/bin/afdns serve --db afdns.db --host 127.0.0.1 --port 8080
+```
+
+Use `afdns demo --db afdns.db` for the in-process flow. The HTTP and MCP
+walkthroughs, security boundary, and module map are in
+[`impl/README.md`](impl/README.md). Request counts and latency are in
+[`impl/experiments/RESULTS.md`](impl/experiments/RESULTS.md).
+
 ## Document map
 
 | Document | What it covers |
@@ -92,7 +111,8 @@ Organization A                    Organization B
 | [`docs/glossary.md`](docs/glossary.md) | Terms and acronyms |
 | [`docs/explanations/`](docs/explanations/) | Comparisons, rejected alternatives, and trade-offs behind each decision |
 | [`spec/`](spec/) | Protocol, manifest, discovery, memo, grant, revocation, MCP, errors, security, OpenAPI, schemas |
-| [`diagrams/`](diagrams/) | Interactive architecture diagram and its Archify source |
+| [`impl/`](impl/) | Runnable reference implementation: SQLite registry, MCP server, HTTP API, client, CLI, tests, experiments |
+| [`diagrams/`](diagrams/) | Interactive architecture diagrams, implementation map, and sources |
 
 ## Repository plan
 
@@ -100,9 +120,9 @@ Three repositories, released separately:
 
 | Repository | Contents | Status |
 |---|---|---|
-| `afdns-spec` | This documentation and protocol specification | Current workspace |
-| `afdns-mcp` | MCP server and Python client for agents and hosts | Planned |
-| `afdns-dev-registry` | Single-node local registry for development and private deployments | Planned |
+| `afdns-spec` | This documentation, protocol specification, and reference implementation in `impl/` | Current workspace |
+| `afdns-mcp` | MCP server and Python client for agents and hosts | Implemented in `impl/`; separate repository planned |
+| `afdns-dev-registry` | Single-node local registry for development and private deployments | Implemented in `impl/`; separate repository planned |
 
 A compatibility matrix will pin each implementation to a spec version. The
 root registry, its keys, and production operations are not open source.
@@ -112,6 +132,7 @@ root registry, its keys, and production operations are not open source.
 - **Product and governance:** `docs/prd.md` → `docs/governance.md` → `docs/threat-model.md`
 - **Engineering:** `docs/architecture.md` → `spec/protocol.md` → `spec/manifest.md` → `spec/memo.md` → `spec/grant.md`
 - **Building and contributing:** `docs/development.md` → `CONTRIBUTING.md`
+- **Running it:** `impl/README.md` → `impl/experiments/RESULTS.md`
 - **Why:** `docs/explanations/README.md` for the decision index
 - **DAWN:** `docs/dawn-profile.md`, provisional
 
@@ -126,7 +147,9 @@ In scope:
 - entitlement and session grants;
 - revocation, delisting, and authorization audit;
 - an MCP server/client interface;
-- a local registry for development and private deployments.
+- a local registry for development and private deployments;
+- a runnable reference implementation in [`impl/`](impl/): SQLite registry,
+  MCP server, HTTP API, Python client, CLI, tests, and experiments.
 
 Out of scope:
 

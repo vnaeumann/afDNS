@@ -109,7 +109,7 @@ The digest is computed over the `manifest` object, not the envelope.
 |---|---|---|---|
 | Manifest by digest | Yes | 3600 s | Immutable; `ETag` = digest |
 | Agent pointer | Yes | 60 s | Mutable; revalidate before connect |
-| Search result | Yes | 30 s | `cache_scope: public` unless tenant-scoped |
+| Search result | Yes | 30 s | `cache_scope: private` when visibility-filtered; `public` only for an anonymous public-only query |
 | Revocation list | Yes | 30 s | `must-revalidate`; signed |
 | Memo | No | — | State changes |
 | Grant | No | — | `no-store` |

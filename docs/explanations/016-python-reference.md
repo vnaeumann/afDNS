@@ -32,6 +32,14 @@ implementation language should not leak into the wire format.
 - The performance-critical path, if any, is grant signing and verification at
   the edge. That can be a small Go/Rust service behind the same interface.
 
+## Current status
+
+The reference implementation is in [`../../impl/`](../../impl/). It uses
+`cryptography` for Ed25519/JWS, `jsonschema` for validation, FastAPI for HTTP,
+and `mcp` 2.x for the MCP binding. The first experiments confirm the GIL and
+single-writer limits described below; see
+[`../../impl/experiments/RESULTS.md`](../../impl/experiments/RESULTS.md).
+
 ## Trade-offs
 
 - Python's GIL and per-request overhead may limit a high-QPS edge signer.

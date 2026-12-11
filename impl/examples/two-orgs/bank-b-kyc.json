@@ -1,0 +1,65 @@
+{
+  "schema_version": "0.1.0",
+  "org_id": "org_01JBANKB",
+  "agent_id": "agt_01JKYC",
+  "display_name": "KYC Verification Agent",
+  "description": "Verifies a customer identity against document references held by the caller and returns a match decision. Accepts references, not raw documents.",
+  "service_type": "agent",
+  "execution": "seller-hosted",
+  "version": "1.4.0",
+  "documentation_url": "https://bank-b.example/docs/kyc-agent",
+  "contact": {
+    "security": "security@bank-b.example",
+    "support": "kyc-platform@bank-b.example"
+  },
+  "capabilities": [
+    {
+      "id": "kyc.verify",
+      "name": "Verify a customer identity",
+      "description": "Checks identity document references and returns verified, rejected, or manual_review.",
+      "input_schema": {
+        "type": "object",
+        "required": ["customer_ref"],
+        "properties": {
+          "customer_ref": { "type": "string", "maxLength": 120 },
+          "identity_document_ref": { "type": "string", "maxLength": 120 }
+        },
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["result"],
+        "properties": {
+          "result": { "enum": ["verified", "rejected", "manual_review"] },
+          "reason_code": { "type": "string", "maxLength": 80 }
+        },
+        "additionalProperties": false
+      }
+    }
+  ],
+  "protocols": [
+    {
+      "type": "mcp",
+      "endpoint": "https://bank-b.example/mcp/kyc",
+      "transport": "streamable-http",
+      "auth": "api-key"
+    }
+  ],
+  "model_policy": {
+    "byom": false,
+    "allowed_providers": ["any"],
+    "no_training": true,
+    "data_residency": "IN",
+    "model_visibility": "seller"
+  },
+  "price": {
+    "unit": "UAP",
+    "amount": 5,
+    "mode": "per_call",
+    "notes": "Placeholder unit; no payment semantics."
+  },
+  "data_classes": ["customer_reference", "identity_document_reference", "pan_reference"],
+  "visibility": "public",
+  "issued_at": "2026-12-01T00:00:00Z",
+  "expires_at": "2027-12-01T00:00:00Z"
+}

@@ -33,8 +33,8 @@ A load test does not catch those.
 
 ## Why this choice
 
-- The protocol has no implementation yet. A load test of a draft is a test of a
-  prototype, not the design.
+- The protocol had no implementation when this decision was written. A load
+  test of a draft is a test of a prototype, not the design.
 - The state machine and the grant verification are the hard parts. They are
   cheap to test and expensive to get wrong.
 - Load numbers without a stable request shape, storage model, and key
@@ -56,3 +56,12 @@ implementation exists. Then define the load model: orgs, agents, reads, grant
 issuance, verification, writes, cache hit ratio, and failure injection. Test
 each path separately. Do not publish a single blended “requests per second”
 number.
+
+## Current status
+
+The reference implementation now runs bounded diagnostic experiments: 100
+iterations per sequential path and 16 concurrent clients on a loopback socket.
+They measure request counts and latency, not capacity, and they make no SLO
+claim. See
+[`../../impl/experiments/RESULTS.md`](../../impl/experiments/RESULTS.md). The
+decision to defer production load testing stands.

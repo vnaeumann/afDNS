@@ -270,7 +270,8 @@
         "Org registry, delegation, and root keys",
         "Manifest index and resolver",
         "Memo, policy, entitlement, and grant",
-        "Revocation and append-only audit"
+        "Revocation and append-only audit",
+        "Reference implementation in impl/"
       ]
     },
     {

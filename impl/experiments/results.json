@@ -1,0 +1,119 @@
+{
+  "meta": {
+    "iterations": 100,
+    "concurrency": 16,
+    "db": "/tmp/afdns-exp-7ea9hegq/afdns.db"
+  },
+  "resolve": {
+    "scenario": "resolve",
+    "n": 100,
+    "errors": 0,
+    "mean_ms": 2.325,
+    "p50_ms": 2.3,
+    "p95_ms": 2.908,
+    "p99_ms": 3.013,
+    "min_ms": 1.948,
+    "max_ms": 3.168,
+    "http_requests": 100
+  },
+  "search_resolve": {
+    "scenario": "search_resolve",
+    "n": 100,
+    "errors": 0,
+    "mean_ms": 4.625,
+    "p50_ms": 4.56,
+    "p95_ms": 5.311,
+    "p99_ms": 6.158,
+    "min_ms": 3.785,
+    "max_ms": 6.92,
+    "http_requests": 200
+  },
+  "consent_flow": {
+    "scenario": "consent_flow",
+    "n": 100,
+    "errors": 0,
+    "mean_ms": 25.563,
+    "p50_ms": 23.751,
+    "p95_ms": 34.732,
+    "p99_ms": 41.093,
+    "min_ms": 19.399,
+    "max_ms": 58.115,
+    "http_requests": 700,
+    "requests_per_flow": 7.0
+  },
+  "concurrent_search": {
+    "scenario": "concurrent_search",
+    "n": 400,
+    "errors": 0,
+    "mean_ms": 95.707,
+    "p50_ms": 91.838,
+    "p95_ms": 148.17,
+    "p99_ms": 193.731,
+    "min_ms": 46.382,
+    "max_ms": 240.177,
+    "http_requests": 400
+  },
+  "concurrent_verify": {
+    "scenario": "concurrent_verify",
+    "n": 400,
+    "errors": 0,
+    "mean_ms": 116.406,
+    "p50_ms": 104.837,
+    "p95_ms": 213.206,
+    "p99_ms": 264.795,
+    "min_ms": 48.695,
+    "max_ms": 411.132,
+    "http_requests": 400
+  },
+  "concurrent_issue": {
+    "scenario": "concurrent_issue",
+    "n": 50,
+    "errors": 0,
+    "mean_ms": 72.523,
+    "p50_ms": 74.95,
+    "p95_ms": 100.01,
+    "p99_ms": 112.168,
+    "min_ms": 41.438,
+    "max_ms": 115.419,
+    "http_requests": 50
+  },
+  "revocation_propagation": {
+    "scenario": "revocation_propagation",
+    "n": 100,
+    "errors": 0,
+    "mean_ms": 11.145,
+    "p50_ms": 10.91,
+    "p95_ms": 13.123,
+    "p99_ms": 15.63,
+    "min_ms": 9.698,
+    "max_ms": 15.657,
+    "http_requests": 200
+  },
+  "large_index": {
+    "published": 1000,
+    "publish_total_ms": 1110.83,
+    "publish_mean_ms": 1.111
+  },
+  "large_index_search": {
+    "scenario": "large_index_search",
+    "n": 100,
+    "errors": 0,
+    "mean_ms": 4.968,
+    "p50_ms": 4.868,
+    "p95_ms": 5.632,
+    "p99_ms": 6.072,
+    "min_ms": 4.554,
+    "max_ms": 7.08,
+    "http_requests": 100
+  },
+  "mcp_probe": {
+    "tools": 11,
+    "is_error": false,
+    "handshake_requests": 1,
+    "list_requests": 1,
+    "first_call_requests": 1,
+    "second_call_requests": 1,
+    "total_requests": 4
+  },
+  "db_size_bytes": 6692864
+}

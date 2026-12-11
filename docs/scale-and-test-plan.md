@@ -5,7 +5,7 @@
 | Document | Test and scale plan |
 | Version | 0.1.0-draft |
 | Date | 2026-11-20 |
-| Status | Functional and security scope only; load testing deferred |
+| Status | Functional and security tests implemented in `../impl/tests/`; load testing deferred |
 | Related | `prd.md`, `architecture.md`, `../spec/protocol.md` |
 
 ## 1. Scope
@@ -123,18 +123,18 @@ and the most likely source of consent bugs.
 
 ## 6. Test harness
 
-Planned, not built:
+Implemented in [`../impl/tests/`](../impl/tests/):
 
-- **pytest** for unit and contract tests.
-- **Hypothesis** for memo and grant state machines.
-- **Toxiproxy** for network faults between components.
+- **pytest** for unit, contract, registry, MCP, and HTTP tests.
 - **JSON Schema validators** for manifest, memo, and grant.
 - **A deterministic fixture set**: two orgs, three agents, one human-approved
   memo, one auto-approved repeat, one revoked grant.
 - **A local registry** so the tests do not need the operated root.
+- **httpx/FastAPI TestClient** for the HTTP binding and **mcp.Client** for the
+  MCP binding.
 
-No load generator is in scope. Do not add Locust/k6 until the functional suite
-is stable.
+Not built yet: Hypothesis state-machine fuzzing, Toxiproxy network faults, and
+a load generator. Do not add Locust/k6 until the functional suite is stable.
 
 ## 7. Acceptance criteria
 
@@ -146,6 +146,10 @@ is stable.
 5. The MCP tools conform to the spec's request/response and cache rules.
 6. The test suite runs without the operated root or any paid service.
 7. The README states “not load-tested” and makes no scale claim.
+
+Status: 95 tests pass against the local registry in `impl/`. The concurrency
+experiments are in [`../impl/experiments/RESULTS.md`](../impl/experiments/RESULTS.md);
+they are measurements, not service-level commitments.
 
 ## 8. Future scale work
 

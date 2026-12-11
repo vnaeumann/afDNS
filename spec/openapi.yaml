@@ -120,6 +120,31 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
   /v1/memos:
+    get:
+      tags: [memo]
+      operationId: listMemos
+      summary: List the caller's memos
+      parameters:
+        - name: role
+          in: query
+          schema: { enum: [buyer, seller] }
+        - name: state
+          in: query
+          schema: { type: string }
+        - name: cursor
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: The caller's memos
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MemoListResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
     post:
       tags: [memo]
       operationId: createMemo
@@ -536,9 +561,18 @@ components:
     Memo:
       allOf:
         - { $ref: './schemas/memo.schema.json' }
+    MemoListResponse:
+      type: object
+      required: [items, has_more]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/Memo' }
+        next_cursor: { type: [string, 'null'] }
+        has_more: { type: boolean }
     MemoResponse:
       type: object
-      required: [action, seller_signature]
+      required: [action]
       properties:
         action: { enum: [accept, deny, counter] }
         approved_ttl_seconds: { type: integer, minimum: 60, maximum: 86400 }
@@ -552,7 +586,10 @@ components:
             max_calls: { type: integer, minimum: 1 }
             price_ack: { $ref: '#/components/schemas/PriceAck' }
             reason: { type: string, maxLength: 500 }
-        seller_signature: { $ref: '#/components/schemas/Signature' }
+        seller_signature:
+          allOf:
+            - { $ref: '#/components/schemas/Signature' }
+          description: Optional in the dev registry, which signs with the seller key when omitted.
     GrantRequest:
       type: object
       required: [memo_id, cnf]

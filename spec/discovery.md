@@ -60,7 +60,7 @@ default 20. The root applies the caller's visibility policy.
   "has_more": false,
   "index_version": "idx_01J...",
   "ttlMs": 30000,
-  "cacheScope": "public"
+  "cacheScope": "private"
 }
 ```
 
@@ -76,8 +76,9 @@ GET /v1/agents?query=dispute&protocol=a2a&limit=20
 Authorization: Bearer ...
 ```
 
-Response: the same object as the MCP result, with `Cache-Control: public,
-max-age=30` and an `ETag`.
+Response: the same object as the MCP result, with `Cache-Control: private,
+max-age=30` and an `ETag`. Use `public` only when the query cannot include
+caller-filtered results.
 
 ## 3. Resolve
 

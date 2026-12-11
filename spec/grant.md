@@ -61,7 +61,7 @@ in [`../docs/prd.md`](../docs/prd.md) §9).
   "sub": "org_01JBANKA",
   "aud": "org_01JBANKB",
   "agent_id": "agt_01JDISPUTE",
-  "scope": ["dispute:read", "dispute:respond"],
+  "scope": ["dispute.resolve"],
   "memo_id": "memo_01J...",
   "grant_id": "grt_01J...",
   "jti": "01J...",

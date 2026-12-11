@@ -5,6 +5,11 @@
 **Audience:** NPCI stakeholders, bank/partner architects, standards reviewers
 **Purpose:** agree on the control-plane boundary and the next artifact, not to sell a finished marketplace.
 
+**Status (2026-12-11):** the reference implementation now exists in
+[`../impl/`](../impl/). This deck still describes the plan; slides 10–11 should
+be read with the implementation status in `../docs/development.md` §3. The
+HTML, PPTX, and PDF were not regenerated for this update.
+
 ## How to run it
 
 - Open `afdns-deck.html` in a browser.
@@ -224,5 +229,7 @@ Ask: “The next decision is not ‘build the marketplace.’ It is ‘approve t
 - `../diagrams/png/02-control-plane.png` — source for the slide 4 component map.
 - `../diagrams/afdns-floorplan.drawio` — editable source for the sequences.
 - `../diagrams/afdns-architecture.html` — interactive architecture diagram.
+- `../diagrams/afdns-implementation.html` — reference implementation module map.
+- `../impl/` — runnable reference implementation.
 - `../docs/` — PRD, architecture, governance, threat model, test plan, DAWN profile.
 - `../docs/explanations/` — 18 decision records and trade-offs.

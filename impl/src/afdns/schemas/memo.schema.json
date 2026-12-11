@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://afdns.example/schemas/memo.schema.json",
+  "title": "afDNS connection memo",
+  "description": "Structured connection request and consent record between a buyer and a seller. It contains terms, not payloads.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "memo_id",
+    "schema_version",
+    "state",
+    "buyer",
+    "seller",
+    "purpose",
+    "scopes",
+    "data_classes",
+    "requested_ttl_seconds",
+    "max_calls",
+    "price_ack",
+    "approval",
+    "created_at",
+    "expires_at",
+    "buyer_signature"
+  ],
+  "properties": {
+    "memo_id": { "type": "string", "pattern": "^memo_[A-Za-z0-9]{6,64}$" },
+    "schema_version": { "const": "0.1.0" },
+    "state": {
+      "enum": [
+        "draft",
+        "sent",
+        "viewed",
+        "countered",
+        "accepted",
+        "grant_issued",
+        "active",
+        "completed",
+        "failed",
+        "denied",
+        "expired",
+        "revoked"
+      ]
+    },
+    "buyer": { "$ref": "#/$defs/actor" },
+    "seller": { "$ref": "#/$defs/actor" },
+    "purpose": { "type": "string", "minLength": 1, "maxLength": 500 },
+    "scopes": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": { "type": "string", "minLength": 1, "maxLength": 120 }
+    },
+    "data_classes": {
+      "type": "array",
+      "maxItems": 50,
+      "items": { "type": "string", "minLength": 1, "maxLength": 80 }
+    },
+    "requested_ttl_seconds": { "type": "integer", "minimum": 60, "maximum": 86400 },
+    "approved_ttl_seconds": { "type": "integer", "minimum": 60, "maximum": 86400 },
+    "max_calls": { "type": "integer", "minimum": 1, "maximum": 1000000 },
+    "price_ack": { "$ref": "#/$defs/price_ack" },
+    "approval": { "enum": ["human", "policy", "auto"] },
+    "callback": { "type": "string", "format": "uri", "pattern": "^https://" },
+    "created_at": { "type": "string", "format": "date-time" },
+    "expires_at": { "type": "string", "format": "date-time" },
+    "buyer_signature": { "$ref": "#/$defs/signature" },
+    "seller_signature": { "$ref": "#/$defs/signature" },
+    "counter": { "$ref": "#/$defs/counter" },
+    "supersedes_memo_id": { "type": "string", "pattern": "^memo_[A-Za-z0-9]{6,64}$" },
+    "labels": {
+      "type": "object",
+      "maxProperties": 20,
+      "additionalProperties": { "type": "string", "maxLength": 120 }
+    }
+  },
+  "$defs": {
+    "actor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["org_id", "agent_id"],
+      "properties": {
+        "org_id": { "type": "string", "pattern": "^org_[A-Za-z0-9]{6,64}$" },
+        "agent_id": { "type": "string", "pattern": "^agt_[A-Za-z0-9]{6,64}$" },
+        "user_ref": { "type": "string", "minLength": 1, "maxLength": 120 }
+      }
+    },
+    "price_ack": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unit", "amount", "mode"],
+      "properties": {
+        "unit": { "const": "UAP" },
+        "amount": { "type": "number", "minimum": 0.0 },
+        "mode": { "enum": ["per_call", "per_session", "per_outcome", "subscription"] }
+      }
+    },
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["alg", "kid", "jws"],
+      "properties": {
+        "alg": { "enum": ["EdDSA", "ES256"] },
+        "kid": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "jws": { "type": "string", "minLength": 16, "maxLength": 8192 }
+      }
+    },
+    "counter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scopes": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": { "type": "string", "minLength": 1, "maxLength": 120 }
+        },
+        "approved_ttl_seconds": { "type": "integer", "minimum": 60, "maximum": 86400 },
+        "max_calls": { "type": "integer", "minimum": 1, "maximum": 1000000 },
+        "price_ack": { "$ref": "#/$defs/price_ack" },
+        "reason": { "type": "string", "maxLength": 500 }
+      }
+    }
+  }
+}

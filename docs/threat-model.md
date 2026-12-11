@@ -5,7 +5,7 @@
 | Document | Threat model |
 | Version | 0.1.0-draft |
 | Date | 2026-11-20 |
-| Status | Draft; no implementation |
+| Status | Draft; reference implementation in `../impl/`; not audited |
 | Related | `architecture.md`, `../spec/security.md`, `governance.md` |
 
 ## 1. Scope and non-goals

@@ -5,7 +5,7 @@
 | Document | Development, release, and specification process |
 | Version | 0.1.0-draft |
 | Date | 2026-11-20 |
-| Status | Planned; no code in this repository |
+| Status | Reference implementation in `impl/`; separate implementation repositories planned |
 | Related | `explanations/011-three-repos-open-core.md`, `../CONTRIBUTING.md`, `../spec/README.md` |
 
 ## 1. What is open, what is operated
@@ -15,7 +15,8 @@
 | Protocol, schemas, OpenAPI | Adoption and review | `afdns-spec` |
 | MCP server and Python client | Lets an agent host use afDNS | `afdns-mcp` |
 | Local single-node registry | Lets a team run the system without the root | `afdns-dev-registry` |
-| Examples and conformance tests | Proves the protocol and shortens onboarding | `afdns-spec` (`examples/`, `conformance/`) and `afdns-mcp` (`tests/`) |
+| Examples and conformance tests | Proves the protocol and shortens onboarding | `afdns-spec` (`impl/examples/`, `impl/tests/`) and `afdns-mcp` (`tests/`) |
+| Reference implementation | MCP server, HTTP API, client, CLI, local registry | `impl/` (split into `afdns-mcp` and `afdns-dev-registry` later) |
 
 What stays operated:
 
@@ -36,7 +37,8 @@ fork of the MCP server is a feature, not a leak.
   `spec/openapi.yaml`).
 - Decision records in `docs/explanations/`.
 - The DAWN profile.
-- No executable code.
+- The reference implementation in `impl/`; no executable code in `spec/` or
+  `docs/`.
 
 ### `afdns-mcp`
 
@@ -76,17 +78,19 @@ fork of the MCP server is a feature, not a leak.
 
 Build by dependency, not by repository:
 
-1. Canonical JSON, signing, and JWKS.
-2. Manifest schema and validation.
-3. Discovery index and resolve.
-4. Dev registry, which runs steps 1–3 locally.
-5. Memo state machine and auto-approval.
-6. Grant issuance and local verification.
-7. Revocation list and propagation.
-8. MCP adapter.
-9. Conformance suite, written alongside steps 1–7.
-10. Two-org pilot.
-11. Operated root: HSM, admission, delisting, audit, edge signers.
+| # | Step | Status |
+|---|---|---|
+| 1 | Canonical JSON, signing, and JWKS | Implemented in `impl/` |
+| 2 | Manifest schema and validation | Implemented in `impl/` |
+| 3 | Discovery index and resolve | Implemented in `impl/` |
+| 4 | Dev registry, which runs steps 1–3 locally | Implemented in `impl/` |
+| 5 | Memo state machine and auto-approval | Memo state machine implemented; entitlement policy storage is minimal |
+| 6 | Grant issuance and local verification | Implemented in `impl/` |
+| 7 | Revocation list and propagation | Implemented in `impl/` |
+| 8 | MCP adapter | Implemented in `impl/` |
+| 9 | Conformance suite, written alongside steps 1–7 | 95 tests in `impl/tests/` |
+| 10 | Two-org pilot | Local two-org demo exists; no external pilot |
+| 11 | Operated root: HSM, admission, delisting, audit, edge signers | Not implemented |
 
 No phase starts before the object it consumes can be verified. Grant issuance
 before revocation is a security hole, because a grant that cannot be withdrawn
@@ -94,7 +98,9 @@ is a permanent permission.
 
 ## 4. Target developer experience
 
-This is the intended experience, not an implemented command set:
+The target split is two packages. The current reference implementation runs
+from `impl/` as one package; see [`../impl/README.md`](../impl/README.md) for
+the install and command set. The intended packaged experience is:
 
 ```bash
 pip install afdns-mcp afdns-dev-registry

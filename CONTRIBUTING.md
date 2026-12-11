@@ -2,9 +2,9 @@
 
 ## Status
 
-This repository is a documentation and protocol draft. There is no
-implementation in this repository yet. The repository split, build order, and
-release process are in [`docs/development.md`](docs/development.md).
+This repository contains the specification, documentation, and a runnable
+reference implementation in [`impl/`](impl/). The three-repository split is
+planned; see [`docs/development.md`](docs/development.md).
 
 ## Ways to contribute
 
@@ -14,8 +14,8 @@ release process are in [`docs/development.md`](docs/development.md).
   rules.
 - **Interoperability:** map a manifest to A2A, MCP, ARD, or HTTP and report
   where the mapping loses information.
-- **Implementation:** wait for `afdns-mcp` and `afdns-dev-registry`; this
-  repository does not accept code yet.
+- **Implementation:** review or extend `impl/`; the separate `afdns-mcp` and
+  `afdns-dev-registry` repositories are planned.
 
 ## Decision records
 

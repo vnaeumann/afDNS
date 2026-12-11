@@ -4,7 +4,7 @@
 |---|---|
 | Version | 0.1.0-draft |
 | Date | 2026-11-20 |
-| Status | Draft; no implementation |
+| Status | Draft; reference implementation in `../impl/` |
 | License | Apache-2.0 |
 | Normative terms | MUST, MUST NOT, SHOULD, SHOULD NOT, MAY per RFC 2119/8174 |
 
@@ -118,5 +118,7 @@ and vice versa. A conforming root registry MUST implement both.
 
 ## 8. Status
 
-This is a documentation draft. No code exists. The schemas are normative for
-the draft but may change before 1.0.
+This is a specification draft with a runnable reference implementation in
+[`../impl/`](../impl/). The schemas are normative for the draft but may change
+before 1.0. The implementation is not certified; its tests and known limits are
+in `../impl/README.md` and `../impl/experiments/RESULTS.md`.

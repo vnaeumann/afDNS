@@ -1,0 +1,76 @@
+{
+  "schema_version": "0.1.0",
+  "org_id": "org_01JBANKB",
+  "agent_id": "agt_01JDISPUTE",
+  "display_name": "Dispute Resolution Agent",
+  "description": "Reviews card dispute evidence, applies the network ruleset, and returns uphold, reject, or escalate with a reason code. The agent reads evidence references; it never receives raw transaction payloads through afDNS.",
+  "service_type": "agent",
+  "execution": "seller-hosted",
+  "version": "2.1.0",
+  "documentation_url": "https://bank-b.example/docs/dispute-agent",
+  "contact": {
+    "security": "security@bank-b.example",
+    "support": "dispute-platform@bank-b.example"
+  },
+  "capabilities": [
+    {
+      "id": "dispute.resolve",
+      "name": "Resolve a card dispute",
+      "description": "Accepts a dispute reference and returns a decision with a reason code.",
+      "input_schema": {
+        "type": "object",
+        "required": ["dispute_ref"],
+        "properties": {
+          "dispute_ref": { "type": "string", "maxLength": 120 }
+        },
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["decision"],
+        "properties": {
+          "decision": { "enum": ["uphold", "reject", "escalate"] },
+          "reason_code": { "type": "string", "maxLength": 80 }
+        },
+        "additionalProperties": false
+      }
+    }
+  ],
+  "protocols": [
+    {
+      "type": "a2a",
+      "card": "https://bank-b.example/.well-known/agent-card.json",
+      "version": "0.3",
+      "auth": "oauth2"
+    },
+    {
+      "type": "mcp",
+      "endpoint": "https://bank-b.example/mcp",
+      "transport": "streamable-http",
+      "auth": "oauth2"
+    }
+  ],
+  "model_policy": {
+    "byom": false,
+    "allowed_providers": ["any"],
+    "no_training": true,
+    "data_residency": "IN",
+    "model_visibility": "seller"
+  },
+  "price": {
+    "unit": "UAP",
+    "amount": 12,
+    "mode": "per_call",
+    "notes": "Placeholder unit; no payment semantics."
+  },
+  "data_classes": ["transaction_id", "customer_reference", "dispute_evidence"],
+  "sla": {
+    "availability": "99.5%",
+    "response_time": "PT2S",
+    "support_hours": "09:00-18:00 IST",
+    "notes": "Self-declared; the root does not verify it."
+  },
+  "visibility": "public",
+  "issued_at": "2026-12-01T00:00:00Z",
+  "expires_at": "2027-12-01T00:00:00Z"
+}

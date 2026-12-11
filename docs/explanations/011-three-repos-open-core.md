@@ -6,6 +6,11 @@ Release three separate repositories: `afdns-spec`, `afdns-mcp`, and
 `afdns-dev-registry`. Keep the operated root registry, its keys, admission, and
 delisting policy out of the open-source set.
 
+Status: the reference implementation currently lives in `impl/` inside
+`afdns-spec` so it can be reviewed and tested together. Splitting it into
+`afdns-mcp` and `afdns-dev-registry` remains the target; the module
+boundaries in `impl/CONTRACT.md` are chosen to make that split mechanical.
+
 ## Context
 
 The project has three kinds of artifact:

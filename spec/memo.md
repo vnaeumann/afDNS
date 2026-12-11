@@ -32,7 +32,7 @@ A memo is not a payload. It contains terms, not task data.
     "agent_id": "agt_01JDISPUTE"
   },
   "purpose": "resolve a disputed card transaction",
-  "scopes": ["dispute:read", "dispute:respond"],
+  "scopes": ["dispute.resolve"],
   "data_classes": ["transaction_id", "customer_reference"],
   "requested_ttl_seconds": 3600,
   "approved_ttl_seconds": null,
@@ -108,7 +108,7 @@ Buyer creates a memo.
   "seller_org_id": "org_01JBANKB",
   "seller_agent_id": "agt_01JDISPUTE",
   "purpose": "resolve a disputed card transaction",
-  "scopes": ["dispute:read", "dispute:respond"],
+  "scopes": ["dispute.resolve"],
   "data_classes": ["transaction_id"],
   "requested_ttl_seconds": 3600,
   "max_calls": 100,
@@ -148,7 +148,7 @@ A counter:
   "memo_id": "memo_01J...",
   "action": "counter",
   "counter": {
-    "scopes": ["dispute:read"],
+    "scopes": ["dispute.resolve"],
     "approved_ttl_seconds": 1800,
     "max_calls": 50,
     "price_ack": {"unit": "UAP", "amount": 10, "mode": "per_call"}
@@ -178,7 +178,7 @@ A seller may configure a policy:
 {
   "buyer_org_id": "org_01JBANKA",
   "agent_id": "agt_01JDISPUTE",
-  "allowed_scopes": ["dispute:read"],
+  "allowed_scopes": ["dispute.resolve"],
   "max_ttl_seconds": 1800,
   "max_calls": 50,
   "approval": "policy"

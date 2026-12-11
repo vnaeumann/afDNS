@@ -1,0 +1,17 @@
+{
+  "seller_org_id": "org_01JBANKB",
+  "seller_agent_id": "agt_01JDISPUTE",
+  "purpose": "resolve a disputed card transaction",
+  "scopes": ["dispute.resolve"],
+  "data_classes": ["transaction_id", "customer_reference"],
+  "requested_ttl_seconds": 3600,
+  "max_calls": 100,
+  "price_ack": {
+    "unit": "UAP",
+    "amount": 12,
+    "mode": "per_call"
+  },
+  "approval": "human",
+  "callback": "https://bank-a.example/afdns/callback",
+  "idempotency_key": "bank-a-memo-demo-0001"
+}

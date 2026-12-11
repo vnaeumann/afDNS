@@ -5,7 +5,7 @@
 | Document | Product requirements |
 | Version | 0.1.0-draft |
 | Date | 2026-11-20 |
-| Status | Draft for review; no implementation |
+| Status | Draft for review; reference implementation in `../impl/` |
 | Related | `architecture.md`, `../spec/protocol.md`, `governance.md` |
 
 ## 1. Problem
@@ -209,6 +209,10 @@ No load or scale claims in this draft. The first measures are functional:
 8. Every decision in `docs/explanations/` has a documented alternative and
    trade-off.
 
+Status: the reference implementation in [`../impl/`](../impl/) exercises
+measures 1–8 with automated tests. No load, availability, or adoption measure is
+claimed.
+
 Later measures, not claimed now:
 
 | Layer | Measure | Claim status |
@@ -237,6 +241,10 @@ publishes it in a service description.
 5. The explanations folder records the rejected alternative for every major
    decision.
 6. No document claims production scale, payment support, or DAWN adoption.
+
+Status: all six criteria are met by this draft and the `impl/` reference build.
+The build adds 95 tests and an experiment report; it does not change the
+documentation-phase scope.
 
 ## 9. Open decisions
 

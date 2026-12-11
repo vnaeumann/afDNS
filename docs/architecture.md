@@ -5,7 +5,7 @@
 | Document | Reference architecture |
 | Version | 0.1.0-draft |
 | Date | 2026-11-20 |
-| Status | Draft; no implementation |
+| Status | Draft; reference implementation in `../impl/` |
 | Related | `prd.md`, `../spec/protocol.md`, `threat-model.md` |
 
 ## 1. Architectural intent
@@ -53,6 +53,7 @@ misleading for the write path. See
 
 Interactive diagram: [`../diagrams/afdns-architecture.html`](../diagrams/afdns-architecture.html)
 (source: [`../diagrams/afdns-architecture.json`](../diagrams/afdns-architecture.json)).
+Implementation map: [`../diagrams/afdns-implementation.html`](../diagrams/afdns-implementation.html).
 
 ```
 Organization A                                 Organization B
@@ -329,3 +330,29 @@ The detailed reasoning is in `explanations/`.
 Tracked in [`prd.md`](prd.md) §9. Architecture-relevant rows: OQ-01
 (namespace), OQ-04 (root key custody), OQ-08 (grant verification), OQ-09 (edge
 signer delegation).
+
+## 13. Reference implementation
+
+The runnable build is in [`../impl/`](../impl/), with the module map in
+[`../impl/ARCHITECTURE.md`](../impl/ARCHITECTURE.md). It is a single-node
+development registry, not the operated root.
+
+| Component | Implementation | Status |
+|---|---|---|
+| Org registry and keys | `impl/src/afdns/registry.py`, `store.py` | Implemented |
+| Manifest index and resolver | `impl/src/afdns/registry.py` | Implemented |
+| Memo service | `impl/src/afdns/registry.py`, `memo.py` | Implemented |
+| Grant service | `impl/src/afdns/registry.py`, `grant.py` | Implemented |
+| Revocation service | `impl/src/afdns/registry.py`, `revocation.py` | Implemented |
+| Audit service | `impl/src/afdns/registry.py`, `audit.py` | Implemented |
+| MCP adapter | `impl/src/afdns/mcp_server.py`, `tools.py` | Implemented |
+| HTTP binding | `impl/src/afdns/http_api.py` | Implemented |
+| Admin API | `impl/src/afdns/cli.py` | Local CLI; no network admin API |
+| Edge cache | — | Not implemented |
+| HSM/KMS and root key custody | — | Not implemented |
+| Multi-region, edge signers, transparency log | — | Not implemented |
+
+Verification: 95 tests in `impl/tests/`; request counts and latency in
+[`../impl/experiments/RESULTS.md`](../impl/experiments/RESULTS.md). The local
+implementation keeps keys in SQLite and runs one writer; those are explicit
+development limits, not production claims.

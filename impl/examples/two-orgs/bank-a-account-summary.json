@@ -1,0 +1,52 @@
+{
+  "schema_version": "0.1.0",
+  "org_id": "org_01JBANKA",
+  "agent_id": "agt_01JACCOUNT",
+  "display_name": "Account Summary Agent",
+  "description": "Returns a consented account summary over a plain HTTP API: balance, currency, and the timestamp the summary was produced. Bank A controls the endpoint and the customer consent record.",
+  "service_type": "agent",
+  "execution": "seller-hosted",
+  "version": "1.0.3",
+  "documentation_url": "https://bank-a.example/docs/account-summary",
+  "contact": {
+    "security": "security@bank-a.example",
+    "support": "account-platform@bank-a.example"
+  },
+  "capabilities": [
+    {
+      "id": "account.summary",
+      "name": "Read an account summary",
+      "description": "Returns the current balance and currency for one account reference.",
+      "input_schema": {
+        "type": "object",
+        "required": ["account_ref"],
+        "properties": {
+          "account_ref": { "type": "string", "maxLength": 120 }
+        },
+        "additionalProperties": false
+      },
+      "output_schema": {
+        "type": "object",
+        "required": ["balance", "currency", "as_of"],
+        "properties": {
+          "balance": { "type": "number" },
+          "currency": { "type": "string", "minLength": 3, "maxLength": 3 },
+          "as_of": { "type": "string", "format": "date-time" }
+        },
+        "additionalProperties": false
+      }
+    }
+  ],
+  "protocols": [
+    {
+      "type": "http",
+      "endpoint": "https://bank-a.example/v1/accounts/summary",
+      "openapi": "https://bank-a.example/openapi.json",
+      "auth": "mtls"
+    }
+  ],
+  "data_classes": ["account_reference", "balance"],
+  "visibility": "public",
+  "issued_at": "2026-12-01T00:00:00Z",
+  "expires_at": "2027-12-01T00:00:00Z"
+}

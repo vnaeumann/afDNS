@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "afDNS Reference Implementation — Module Map",
+    "quality_profile": "showcase",
+    "viewBox": [1200, 640],
+    "views": [
+      {
+        "id": "bindings",
+        "label": "Bindings",
+        "focus": ["client", "mcp", "http", "registry"],
+        "note": "One registry serves an MCP binding, an HTTP binding, and a local CLI."
+      },
+      {
+        "id": "trust",
+        "label": "Trust path",
+        "focus": ["registry", "consent", "trust"],
+        "note": "Schemas, signatures, memo state, and grant binding sit before storage."
+      },
+      {
+        "id": "state",
+        "label": "State",
+        "focus": ["registry", "db", "audit"],
+        "note": "SQLite holds metadata, grants, revocations, and append-only audit events."
+      }
+    ]
+  },
+  "components": [
+    { "id": "client", "type": "external", "label": "Agent / Python Client", "sublabel": "buyer · seller · host", "pos": [40, 120], "size": [170, 64] },
+    { "id": "mcp", "type": "backend", "label": "MCP Server", "sublabel": "/mcp · 11 tools", "pos": [300, 120], "size": [160, 64] },
+    { "id": "http", "type": "backend", "label": "HTTP API", "sublabel": "/v1 · OpenAPI", "pos": [300, 280], "size": [160, 64] },
+    { "id": "registry", "type": "backend", "label": "Registry", "sublabel": "publish · discover · consent", "pos": [560, 200], "size": [180, 70] },
+    { "id": "consent", "type": "security", "label": "Memo + Grant", "sublabel": "state · JWS · cnf", "pos": [820, 80], "size": [180, 64] },
+    { "id": "trust", "type": "security", "label": "Crypto + Schemas", "sublabel": "Ed25519 · JWS · 2020-12", "pos": [820, 200], "size": [180, 64] },
+    { "id": "audit", "type": "database", "label": "Revocation + Audit", "sublabel": "signed list · events", "pos": [820, 320], "size": [180, 64] },
+    { "id": "db", "type": "database", "label": "SQLite", "sublabel": "WAL · metadata · pointers", "pos": [560, 420], "size": [180, 64] }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "impl/ reference build",
+      "wraps": ["mcp", "http", "registry", "consent", "trust", "audit", "db"]
+    }
+  ],
+  "connections": [
+    { "id": "client-mcp", "from": "client", "to": "mcp", "label": "MCP + bearer", "variant": "emphasis", "fromSide": "right", "toSide": "left" },
+    { "id": "client-http", "from": "client", "to": "http", "label": "REST + bearer", "variant": "emphasis", "fromSide": "right", "toSide": "left" },
+    { "id": "mcp-registry", "from": "mcp", "to": "registry", "label": "tool call", "fromSide": "right", "toSide": "left" },
+    { "id": "http-registry", "from": "http", "to": "registry", "label": "route", "fromSide": "right", "toSide": "left" },
+    { "id": "registry-consent", "from": "registry", "to": "consent", "label": "memo / grant", "labelAt": [785, 170], "fromSide": "right", "toSide": "left" },
+    { "id": "registry-trust", "from": "registry", "to": "trust", "label": "sign / validate", "labelAt": [785, 278], "fromSide": "right", "toSide": "left" },
+    { "id": "registry-audit", "from": "registry", "to": "audit", "label": "events", "fromSide": "bottom", "toSide": "left" },
+    { "id": "registry-db", "from": "registry", "to": "db", "label": "SQLite", "labelAt": [650, 350], "fromSide": "bottom", "toSide": "top" },
+    { "id": "consent-trust", "from": "consent", "to": "trust", "label": "JWS", "labelAt": [910, 172], "fromSide": "bottom", "toSide": "top" }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Bindings",
+      "items": [
+        "MCP 2.x Streamable HTTP at /mcp",
+        "FastAPI routes from spec/openapi.yaml",
+        "Python client and argparse CLI"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Trust rules",
+      "items": [
+        "JSON Schema validates manifest, memo, grant",
+        "Ed25519 JWS over canonical bytes",
+        "Grant bound to seller, agent, and DPoP key",
+        "Signed revocation list with a version"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Deliberate limits",
+      "items": [
+        "SQLite single node; keys in the DB",
+        "No OAuth server, HSM, edge cache, or multi-region",
+        "No payloads, payments, or scale claim"
+      ]
+    }
+  ]
+}

@@ -1,10 +1,12 @@
 # Diagrams
 
-Two views of the afDNS architecture:
+Three views of the afDNS architecture:
 
 - [`afdns-architecture.html`](afdns-architecture.html) — self-contained interactive Archify diagram. Good for reading and presenting.
+- [`afdns-implementation.html`](afdns-implementation.html) — reference-implementation module map: MCP, HTTP, registry, crypto, SQLite, audit.
 - [`afdns-floorplan.drawio`](afdns-floorplan.drawio) — editable draw.io floorplan, six pages. Good for editing and export.
 - [`afdns-architecture.json`](afdns-architecture.json) — Archify source. Edit this, not the HTML.
+- [`afdns-implementation.json`](afdns-implementation.json) — source for the implementation map.
 - [`png/`](png/) — 2400 px PNG exports of the six draw.io pages.
 
 ## Draw.io pages
@@ -26,29 +28,50 @@ The numbered `.png` files are the current canonical set.
 
 ## Archify
 
+Control-plane view:
+
 - Validation: **9/9 artifact checks, 0 composition errors, 0 warnings**.
-- Specification SHA-256: `01025dec696e778b714dca1b8b763c471baabba31531d899e93734a30c8929e7`
-- Artifact SHA-256: `e8d77216c4ed8a7dde39a6abf6e40b3e7f4076279ecb43344fde4779ff2d2f4a`
-- Artifact size: 817,159 bytes
-- Browser check: containment passes at 1440×900, 1600×1000, 1920×1080, and
-  2048×1320; readability, viewer chrome, and capture checks pass.
-- Screenshots and the receipt are the `afdns-architecture.visual-check.*` files.
-- Perceptual review: the 1440×900 light/dark and 2048×1320 light captures were
-  inspected; all cards fit and no labels or edges are clipped. The tool’s receipt
-  still marks perceptual review pending because it does not record human review.
+- Specification SHA-256: `d1f82d050161b3f62c01b6dea211124ccb174018c95dcbe02dd33ef299ed2b71`
+- Artifact SHA-256: `b966a200fa8a5761cac73fe4bdb65d420ef7e99be5f2bed761ff43ec00f351a8`
+- Artifact size: 817,219 bytes
+- Browser check for this revision: not run; Chrome/Chromium is unavailable in
+  the build environment. The checked-in `afdns-architecture.visual-check.*`
+  sidecars were captured for the previous artifact and are stale evidence.
+- Perceptual review: the previous revision passed at 1440×900, 1600×1000,
+  1920×1080, and 2048×1320. Re-run `visual-check` after the card update.
+
+Implementation map:
+
+- Validation: **9/9 artifact checks, 0 composition errors, 0 warnings**.
+- Specification SHA-256: `e74dce26994a617eb38cd0910ecf2812fd79a990c47e1d323f2ca65f6a3d3c12`
+- Artifact SHA-256: `dc6b09fb452e9afb021d0fe10b732bb6b75f48c117d47a647a224739baaf3193`
+- Artifact size: 809,315 bytes
+- Browser check: not run; deterministic delivery passed in an environment
+  without Chrome/Chromium. The skipped receipt is
+  [`afdns-implementation.visual-check.json`](afdns-implementation.visual-check.json).
 
 ## Regenerate
 
-Archify:
+Archify (run from the Archify skill directory, or use the full path to
+`archify.mjs`):
 
 ```bash
 node bin/archify.mjs validate architecture \
   /mnt/c/Users/venkat/projects/afdns/diagrams/afdns-architecture.json \
   --quality showcase --json
 
+node bin/archify.mjs validate architecture \
+  /mnt/c/Users/venkat/projects/afdns/diagrams/afdns-implementation.json \
+  --quality showcase --json
+
 node bin/archify.mjs deliver architecture \
   /mnt/c/Users/venkat/projects/afdns/diagrams/afdns-architecture.json \
   /mnt/c/Users/venkat/projects/afdns/diagrams/afdns-architecture.html \
+  --quality showcase --json
+
+node bin/archify.mjs deliver architecture \
+  /mnt/c/Users/venkat/projects/afdns/diagrams/afdns-implementation.json \
+  /mnt/c/Users/venkat/projects/afdns/diagrams/afdns-implementation.html \
   --quality showcase --json
 ```
 
