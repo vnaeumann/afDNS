@@ -1,0 +1,639 @@
+openapi: 3.1.0
+info:
+  title: afDNS Control Plane API
+  version: 0.1.0-draft
+  description: |
+    Discovery, memo/consent, grant, revocation, key, and connection-report
+    endpoints for afDNS. The API authorizes connections; it does not carry
+    payloads. Grants are short-lived and audience-bound. Audit export and
+    administrative operations use the isolated admin API.
+    See ../spec/grant.md and ../spec/memo.md.
+servers:
+  - url: https://afdns.example
+    description: Operated root registry (example host)
+security:
+  - bearerAuth: []
+tags:
+  - name: discovery
+  - name: memo
+  - name: grants
+  - name: revocation
+  - name: keys
+  - name: audit
+paths:
+  /v1/agents:
+    get:
+      tags: [discovery]
+      operationId: searchAgents
+      summary: Search indexed agents
+      parameters:
+        - name: query
+          in: query
+          schema: { type: string, maxLength: 500 }
+        - name: capability
+          in: query
+          schema: { type: string, maxLength: 120 }
+        - name: protocol
+          in: query
+          schema: { enum: [a2a, mcp, ard, http] }
+        - name: service_type
+          in: query
+          schema: { enum: [agent, tool, model, workflow] }
+        - name: org_id
+          in: query
+          schema: { type: string, pattern: '^org_[A-Za-z0-9]{6,64}$' }
+        - name: max_price_uap
+          in: query
+          schema: { type: number, minimum: 0 }
+        - name: cursor
+          in: query
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+      responses:
+        '200':
+          description: Matching agents
+          headers:
+            Cache-Control:
+              schema: { type: string }
+            ETag:
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SearchResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /v1/agents/{org_id}/{agent_id}:
+    get:
+      tags: [discovery]
+      operationId: resolveAgent
+      summary: Resolve an agent to its signed manifest
+      parameters:
+        - name: org_id
+          in: path
+          required: true
+          schema: { type: string, pattern: '^org_[A-Za-z0-9]{6,64}$' }
+        - name: agent_id
+          in: path
+          required: true
+          schema: { type: string, pattern: '^agt_[A-Za-z0-9]{6,64}$' }
+        - name: protocol
+          in: query
+          schema: { enum: [a2a, mcp, ard, http] }
+      responses:
+        '200':
+          description: Signed manifest and endpoint metadata
+          headers:
+            ETag:
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ResolveResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /v1/manifests/{digest}:
+    get:
+      tags: [discovery]
+      operationId: getManifest
+      summary: Fetch an immutable manifest by digest
+      parameters:
+        - name: digest
+          in: path
+          required: true
+          schema: { type: string, pattern: '^sha256:[a-f0-9]{64}$' }
+      responses:
+        '200':
+          description: Signed manifest envelope
+          headers:
+            Cache-Control:
+              schema: { type: string }
+            ETag:
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ManifestEnvelope' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/memos:
+    post:
+      tags: [memo]
+      operationId: createMemo
+      summary: Request a connection and create a memo
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MemoRequest' }
+      responses:
+        '201':
+          description: Memo created
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Memo' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /v1/memos/{memo_id}:
+    get:
+      tags: [memo]
+      operationId: getMemo
+      summary: Read a memo
+      parameters:
+        - $ref: '#/components/parameters/MemoId'
+      responses:
+        '200':
+          description: Memo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Memo' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/memos/{memo_id}/respond:
+    post:
+      tags: [memo]
+      operationId: respondToMemo
+      summary: Accept, deny, or counter a memo
+      parameters:
+        - $ref: '#/components/parameters/MemoId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MemoResponse' }
+      responses:
+        '200':
+          description: Updated memo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Memo' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '410': { $ref: '#/components/responses/Gone' }
+  /v1/memos/{memo_id}/cancel:
+    post:
+      tags: [memo]
+      operationId: cancelMemo
+      summary: Cancel a memo before a grant is issued
+      parameters:
+        - $ref: '#/components/parameters/MemoId'
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason_code:
+                  type: string
+                  maxLength: 60
+      responses:
+        '200':
+          description: Memo cancelled
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [memo_id, state]
+                properties:
+                  memo_id: { type: string }
+                  state: { const: revoked }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /v1/grants:
+    post:
+      tags: [grants]
+      operationId: issueGrant
+      summary: Issue a session grant for an accepted memo
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GrantRequest' }
+      responses:
+        '201':
+          description: Signed grant
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GrantResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '410': { $ref: '#/components/responses/Gone' }
+  /v1/grants/introspect:
+    post:
+      tags: [grants]
+      operationId: introspectGrant
+      summary: Check a grant's status (seller-side, optional)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [grant]
+              properties:
+                grant: { type: string, description: Compact JWS }
+      responses:
+        '200':
+          description: Grant status
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/IntrospectResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /v1/grants/{grant_id}/revoke:
+    post:
+      tags: [grants]
+      operationId: revokeGrant
+      summary: Revoke a grant
+      parameters:
+        - name: grant_id
+          in: path
+          required: true
+          schema: { type: string, pattern: '^grt_[A-Za-z0-9]{6,64}$' }
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason_code:
+                  enum:
+                    - buyer_revoked
+                    - seller_revoked
+                    - root_policy
+                    - security_incident
+      responses:
+        '200':
+          description: Revocation accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [grant_id, status]
+                properties:
+                  grant_id: { type: string }
+                  status: { enum: [revoked, already_revoked] }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/connections/report:
+    post:
+      tags: [audit]
+      operationId: reportConnection
+      summary: Record a connection outcome
+      parameters:
+        - $ref: '#/components/parameters/IdempotencyKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConnectionReport' }
+      responses:
+        '200':
+          description: Event recorded
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ConnectionReportResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /v1/revocations:
+    get:
+      tags: [revocation]
+      operationId: listRevocations
+      summary: Fetch the signed revocation list or a delta
+      parameters:
+        - name: since
+          in: query
+          schema: { type: integer, minimum: 0 }
+      responses:
+        '200':
+          description: Signed revocation list
+          headers:
+            Cache-Control:
+              schema: { type: string }
+            ETag:
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/RevocationList' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '503': { $ref: '#/components/responses/ServiceUnavailable' }
+  /.well-known/afdns/jwks.json:
+    get:
+      tags: [keys]
+      operationId: getJwks
+      summary: Root public keys for manifest, grant, and revocation verification
+      security: []
+      responses:
+        '200':
+          description: JWKS
+          headers:
+            Cache-Control:
+              schema: { type: string }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Jwks' }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    MemoId:
+      name: memo_id
+      in: path
+      required: true
+      schema: { type: string, pattern: '^memo_[A-Za-z0-9]{6,64}$' }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema: { type: string, maxLength: 128 }
+  responses:
+    BadRequest:
+      description: Invalid request
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Unauthorized:
+      description: Missing or invalid credentials
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Forbidden:
+      description: Not allowed
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    NotFound:
+      description: Not found or hidden
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Conflict:
+      description: State or uniqueness conflict
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    Gone:
+      description: Expired or withdrawn
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    RateLimited:
+      description: Rate limited
+      headers:
+        Retry-After:
+          schema: { type: integer }
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+    ServiceUnavailable:
+      description: Dependency unavailable or stale revocation state
+      content:
+        application/problem+json:
+          schema: { $ref: '#/components/schemas/Problem' }
+  schemas:
+    Problem:
+      type: object
+      required: [type, title, status, code, request_id, retryable]
+      properties:
+        type: { type: string, format: uri }
+        title: { type: string }
+        status: { type: integer }
+        code: { type: string }
+        detail: { type: string }
+        request_id: { type: string }
+        retryable: { type: boolean }
+        retry_after_seconds: { type: integer, minimum: 0 }
+        details:
+          type: object
+          additionalProperties: true
+    Signature:
+      type: object
+      required: [alg, kid, jws]
+      properties:
+        alg: { enum: [EdDSA, ES256] }
+        kid: { type: string }
+        jws: { type: string }
+    ManifestEnvelope:
+      type: object
+      required: [manifest, signature]
+      properties:
+        manifest: { $ref: './schemas/manifest.schema.json' }
+        signature: { $ref: '#/components/schemas/Signature' }
+    AgentSummary:
+      type: object
+      required: [agent_ref, org_id, agent_id, display_name, service_type, protocols, digest, ttl_ms]
+      properties:
+        agent_ref: { type: string }
+        org_id: { type: string }
+        agent_id: { type: string }
+        display_name: { type: string }
+        description: { type: string }
+        service_type: { enum: [agent, tool, model, workflow] }
+        protocols:
+          type: array
+          items: { enum: [a2a, mcp, ard, http] }
+        price:
+          type: object
+          properties:
+            unit: { const: UAP }
+            amount: { type: number, minimum: 0 }
+            mode: { enum: [per_call, per_session, per_outcome, subscription] }
+        digest: { type: string, pattern: '^sha256:[a-f0-9]{64}$' }
+        updated_at: { type: string, format: date-time }
+        ttl_ms: { type: integer, minimum: 0 }
+    SearchResponse:
+      type: object
+      required: [items, has_more, index_version]
+      properties:
+        items:
+          type: array
+          items: { $ref: '#/components/schemas/AgentSummary' }
+        next_cursor: { type: [string, 'null'] }
+        has_more: { type: boolean }
+        index_version: { type: string }
+    ResolveResponse:
+      type: object
+      required: [agent_ref, digest, manifest, pointer_ttl_ms, revocation_status]
+      properties:
+        agent_ref: { type: string }
+        digest: { type: string, pattern: '^sha256:[a-f0-9]{64}$' }
+        manifest: { $ref: '#/components/schemas/ManifestEnvelope' }
+        pointer_ttl_ms: { type: integer, minimum: 0 }
+        revocation_status: { enum: [active, revoked] }
+        resolved_at: { type: string, format: date-time }
+    Actor:
+      type: object
+      required: [org_id, agent_id]
+      properties:
+        org_id: { type: string, pattern: '^org_[A-Za-z0-9]{6,64}$' }
+        agent_id: { type: string, pattern: '^agt_[A-Za-z0-9]{6,64}$' }
+        user_ref: { type: string, maxLength: 120 }
+    PriceAck:
+      type: object
+      required: [unit, amount, mode]
+      properties:
+        unit: { const: UAP }
+        amount: { type: number, minimum: 0 }
+        mode: { enum: [per_call, per_session, per_outcome, subscription] }
+    MemoRequest:
+      type: object
+      required:
+        - seller_org_id
+        - seller_agent_id
+        - purpose
+        - scopes
+        - data_classes
+        - requested_ttl_seconds
+        - max_calls
+        - approval
+      properties:
+        seller_org_id: { type: string, pattern: '^org_[A-Za-z0-9]{6,64}$' }
+        seller_agent_id: { type: string, pattern: '^agt_[A-Za-z0-9]{6,64}$' }
+        purpose: { type: string, minLength: 1, maxLength: 500 }
+        scopes:
+          type: array
+          minItems: 1
+          maxItems: 50
+          items: { type: string, maxLength: 120 }
+        data_classes:
+          type: array
+          maxItems: 50
+          items: { type: string, maxLength: 80 }
+        requested_ttl_seconds: { type: integer, minimum: 60, maximum: 86400 }
+        max_calls: { type: integer, minimum: 1, maximum: 1000000 }
+        price_ack: { $ref: '#/components/schemas/PriceAck' }
+        approval: { enum: [human, policy, auto] }
+        callback: { type: string, format: uri }
+        idempotency_key: { type: string, maxLength: 128 }
+    Memo:
+      allOf:
+        - { $ref: './schemas/memo.schema.json' }
+    MemoResponse:
+      type: object
+      required: [action, seller_signature]
+      properties:
+        action: { enum: [accept, deny, counter] }
+        approved_ttl_seconds: { type: integer, minimum: 60, maximum: 86400 }
+        counter:
+          type: object
+          properties:
+            scopes:
+              type: array
+              items: { type: string }
+            approved_ttl_seconds: { type: integer, minimum: 60, maximum: 86400 }
+            max_calls: { type: integer, minimum: 1 }
+            price_ack: { $ref: '#/components/schemas/PriceAck' }
+            reason: { type: string, maxLength: 500 }
+        seller_signature: { $ref: '#/components/schemas/Signature' }
+    GrantRequest:
+      type: object
+      required: [memo_id, cnf]
+      properties:
+        memo_id: { type: string, pattern: '^memo_[A-Za-z0-9]{6,64}$' }
+        requested_ttl_seconds: { type: integer, minimum: 60, maximum: 86400 }
+        cnf:
+          type: object
+          minProperties: 1
+          properties:
+            jkt: { type: string }
+            x5t#S256: { type: string }
+    GrantResponse:
+      type: object
+      required: [grant, claims, expires_at]
+      properties:
+        grant: { type: string, description: Compact JWS }
+        claims: { $ref: './schemas/grant.schema.json' }
+        expires_at: { type: string, format: date-time }
+    IntrospectResponse:
+      type: object
+      required: [status]
+      properties:
+        status: { enum: [active, expired, revoked] }
+        claims: { $ref: './schemas/grant.schema.json' }
+        revocation_version: { type: integer }
+    RevocationEntry:
+      type: object
+      required: [revocation_id, type, subject, effective_at, reason_code]
+      properties:
+        revocation_id: { type: string, pattern: '^rev_[A-Za-z0-9]{6,64}$' }
+        type: { enum: [grant, key, agent, org] }
+        subject: { type: string }
+        effective_at: { type: string, format: date-time }
+        reason_code: { type: string }
+        grant_id: { type: string }
+        memo_id: { type: string }
+    RevocationList:
+      type: object
+      required: [schema_version, version, issued_at, expires_at, entries, signature]
+      properties:
+        schema_version: { const: '0.1.0' }
+        version: { type: integer, minimum: 0 }
+        issued_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time }
+        entries:
+          type: array
+          items: { $ref: '#/components/schemas/RevocationEntry' }
+        signature: { $ref: '#/components/schemas/Signature' }
+    ConnectionReport:
+      type: object
+      required: [memo_id, grant_id, outcome]
+      properties:
+        memo_id: { type: string, pattern: '^memo_[A-Za-z0-9]{6,64}$' }
+        grant_id: { type: string, pattern: '^grt_[A-Za-z0-9]{6,64}$' }
+        outcome: { enum: [completed, failed, cancelled] }
+        receipt_digest:
+          type: string
+          pattern: '^sha256:[a-f0-9]{64}$'
+        error_code: { type: string, maxLength: 80 }
+    ConnectionReportResponse:
+      type: object
+      required: [event_id, recorded_at]
+      properties:
+        event_id: { type: string, pattern: '^evt_[A-Za-z0-9]{6,64}$' }
+        recorded_at: { type: string, format: date-time }
+    Jwks:
+      type: object
+      required: [keys]
+      properties:
+        keys:
+          type: array
+          items:
+            type: object
+            required: [kty, kid]
+            properties:
+              kty: { type: string }
+              kid: { type: string }
+              use: { type: string }
+              alg: { type: string }
+              n: { type: string }
+              e: { type: string }
+              crv: { type: string }
+              x: { type: string }

@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://afdns.example/schemas/grant.schema.json",
+  "title": "afDNS session grant claims",
+  "description": "Decoded claims of an afDNS session grant. The wire form is a compact JWS; this schema validates the claims after signature verification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "iss",
+    "sub",
+    "aud",
+    "agent_id",
+    "scope",
+    "memo_id",
+    "grant_id",
+    "jti",
+    "iat",
+    "exp",
+    "cnf"
+  ],
+  "properties": {
+    "iss": { "type": "string", "format": "uri", "pattern": "^https://" },
+    "sub": { "type": "string", "pattern": "^org_[A-Za-z0-9]{6,64}$" },
+    "aud": { "type": "string", "pattern": "^org_[A-Za-z0-9]{6,64}$" },
+    "agent_id": { "type": "string", "pattern": "^agt_[A-Za-z0-9]{6,64}$" },
+    "scope": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": { "type": "string", "minLength": 1, "maxLength": 120 }
+    },
+    "memo_id": { "type": "string", "pattern": "^memo_[A-Za-z0-9]{6,64}$" },
+    "grant_id": { "type": "string", "pattern": "^grt_[A-Za-z0-9]{6,64}$" },
+    "jti": { "type": "string", "minLength": 8, "maxLength": 128 },
+    "iat": { "type": "integer", "minimum": 0 },
+    "exp": { "type": "integer", "minimum": 0 },
+    "cnf": { "$ref": "#/$defs/cnf" },
+    "budget": { "$ref": "#/$defs/budget" },
+    "price_version": { "type": "string", "maxLength": 120 },
+    "policy_version": { "type": "integer", "minimum": 0 },
+    "user_ref": { "type": "string", "minLength": 1, "maxLength": 120 }
+  },
+  "$defs": {
+    "cnf": {
+      "type": "object",
+      "additionalProperties": false,
+      "minProperties": 1,
+      "properties": {
+        "jkt": { "type": "string", "minLength": 16, "maxLength": 128 },
+        "x5t#S256": { "type": "string", "minLength": 16, "maxLength": 128 }
+      },
+      "oneOf": [
+        { "required": ["jkt"] },
+        { "required": ["x5t#S256"] }
+      ]
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["unit", "max"],
+      "properties": {
+        "unit": { "enum": ["calls", "tokens", "uap"] },
+        "max": { "type": "number", "minimum": 0 }
+      }
+    }
+  }
+}

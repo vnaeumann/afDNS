@@ -1,0 +1,425 @@
+<mxfile host="drawio" version="26.0.0">
+  <diagram id="context" name="1 System context">
+    <mxGraphModel dx="1600" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="820" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="afDNS — system context" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="40" y="10" width="900" height="30" as="geometry"/></mxCell>
+        <mxCell id="zone_a" value="Organization A" style="swimlane;startSize=30;html=1;rounded=1;dashed=1;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;fontStyle=1;container=1;collapsible=0;" vertex="1" parent="1"><mxGeometry x="40" y="60" width="300" height="520" as="geometry"/></mxCell>
+        <mxCell id="zone_cp" value="afDNS control plane" style="swimlane;startSize=30;html=1;rounded=1;dashed=1;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;fontStyle=1;container=1;collapsible=0;" vertex="1" parent="1"><mxGeometry x="380" y="60" width="840" height="520" as="geometry"/></mxCell>
+        <mxCell id="zone_b" value="Organization B" style="swimlane;startSize=30;html=1;rounded=1;dashed=1;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;fontStyle=1;container=1;collapsible=0;" vertex="1" parent="1"><mxGeometry x="1260" y="60" width="300" height="520" as="geometry"/></mxCell>
+        <mxCell id="org_admin" value="Org Admin&lt;br&gt;publish · rotate · approve" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#f5f5f5;strokeColor=#666666;align=center;verticalAlign=middle;" vertex="1" parent="zone_a"><mxGeometry x="40" y="50" width="220" height="70" as="geometry"/></mxCell>
+        <mxCell id="buyer" value="Buyer Agent&lt;br&gt;A2A / MCP client" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=center;verticalAlign=middle;" vertex="1" parent="zone_a"><mxGeometry x="40" y="260" width="220" height="80" as="geometry"/></mxCell>
+        <mxCell id="seller_admin" value="Seller Admin&lt;br&gt;accept · revoke" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#f5f5f5;strokeColor=#666666;align=center;verticalAlign=middle;" vertex="1" parent="zone_b"><mxGeometry x="40" y="50" width="220" height="70" as="geometry"/></mxCell>
+        <mxCell id="seller" value="Seller Agent&lt;br&gt;A2A / MCP / ARD / HTTP" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=center;verticalAlign=middle;" vertex="1" parent="zone_b"><mxGeometry x="40" y="260" width="220" height="80" as="geometry"/></mxCell>
+        <mxCell id="admin_api" value="Admin API" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=center;verticalAlign=middle;" vertex="1" parent="zone_cp"><mxGeometry x="40" y="50" width="200" height="70" as="geometry"/></mxCell>
+        <mxCell id="org_registry" value="Org Registry &amp; Keys" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=center;verticalAlign=middle;" vertex="1" parent="zone_cp"><mxGeometry x="300" y="50" width="200" height="70" as="geometry"/></mxCell>
+        <mxCell id="index" value="Manifest Index &amp; Resolver" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=8;fillColor=#d5e8d4;strokeColor=#82b366;align=center;verticalAlign=middle;" vertex="1" parent="zone_cp"><mxGeometry x="560" y="50" width="200" height="70" as="geometry"/></mxCell>
+        <mxCell id="mcp" value="MCP Adapter" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=center;verticalAlign=middle;" vertex="1" parent="zone_cp"><mxGeometry x="40" y="200" width="200" height="70" as="geometry"/></mxCell>
+        <mxCell id="memo" value="Memo &amp; Policy" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=center;verticalAlign=middle;" vertex="1" parent="zone_cp"><mxGeometry x="300" y="200" width="200" height="70" as="geometry"/></mxCell>
+        <mxCell id="edge" value="Edge Cache" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;align=center;verticalAlign=middle;" vertex="1" parent="zone_cp"><mxGeometry x="560" y="200" width="200" height="70" as="geometry"/></mxCell>
+        <mxCell id="grant" value="Grant Service" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=center;verticalAlign=middle;" vertex="1" parent="zone_cp"><mxGeometry x="300" y="350" width="200" height="70" as="geometry"/></mxCell>
+        <mxCell id="rev_audit" value="Revocation &amp; Audit" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=8;fillColor=#d5e8d4;strokeColor=#82b366;align=center;verticalAlign=middle;" vertex="1" parent="zone_cp"><mxGeometry x="560" y="350" width="220" height="80" as="geometry"/></mxCell>
+        <mxCell id="e_publish" value="publish / rotate" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;strokeWidth=2;" edge="1" parent="1" source="org_admin" target="admin_api"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="300" y="145"/><mxPoint x="420" y="145"/></Array></mxGeometry></mxCell>
+        <mxCell id="e_verify" value="verify org + key" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="admin_api" target="org_registry"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="620" y="145"/><mxPoint x="680" y="145"/></Array></mxGeometry></mxCell>
+        <mxCell id="e_index" value="index digest" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="admin_api" target="index"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="520" y="200"/><mxPoint x="1040" y="200"/></Array></mxGeometry></mxCell>
+        <mxCell id="e_buyer_mcp" value="search / memo" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;strokeWidth=2;" edge="1" parent="1" source="buyer" target="mcp"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="300" y="360"/><mxPoint x="360" y="360"/><mxPoint x="360" y="295"/><mxPoint x="420" y="295"/></Array></mxGeometry></mxCell>
+        <mxCell id="e_mcp_memo" value="request / respond" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="mcp" target="memo"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="620" y="295"/><mxPoint x="680" y="295"/></Array></mxGeometry></mxCell>
+        <mxCell id="e_memo_grant" value="accepted terms" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="memo" target="grant"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="780" y="330"/><mxPoint x="780" y="410"/></Array></mxGeometry></mxCell>
+        <mxCell id="e_mcp_edge" value="cached reads" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="mcp" target="edge"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="520" y="240"/><mxPoint x="1040" y="240"/></Array></mxGeometry></mxCell>
+        <mxCell id="e_edge_index" value="cache / TTL" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="edge" target="index"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1040" y="260"/><mxPoint x="1040" y="180"/></Array></mxGeometry></mxCell>
+        <mxCell id="e_seller_memo" value="accept / counter" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;dashed=1;" edge="1" parent="1" source="seller" target="memo"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1300" y="360"/><mxPoint x="900" y="360"/><mxPoint x="900" y="310"/><mxPoint x="880" y="310"/></Array></mxGeometry></mxCell>
+        <mxCell id="e_seller_rev" value="signed list" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;dashed=1;" edge="1" parent="1" source="seller" target="rev_audit"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1410" y="400"/><mxPoint x="1410" y="450"/><mxPoint x="1180" y="450"/><mxPoint x="1160" y="450"/></Array></mxGeometry></mxCell>
+        <mxCell id="e_grant_audit" value="grant events" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="grant" target="rev_audit"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="880" y="445"/><mxPoint x="940" y="445"/></Array></mxGeometry></mxCell>
+        <mxCell id="e_direct" value="direct A2A/MCP/ARD/HTTP + grant" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;strokeWidth=2;strokeColor=#82b366;" edge="1" parent="1" source="buyer" target="seller"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="190" y="640"/><mxPoint x="1410" y="640"/></Array></mxGeometry></mxCell>
+        <mxCell id="lg1_box" value="Legend" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;verticalAlign=top;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="40" y="680" width="280" height="120" as="geometry"/></mxCell>
+        <mxCell id="lg1_sw0" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=center;verticalAlign=middle;" vertex="1" parent="lg1_box"><mxGeometry x="10" y="30" width="24" height="12" as="geometry"/></mxCell>
+        <mxCell id="lg1_tx0" value="Service / agent" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;" vertex="1" parent="lg1_box"><mxGeometry x="44" y="26" width="220" height="18" as="geometry"/></mxCell>
+        <mxCell id="lg1_sw1" value="" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=8;fillColor=#d5e8d4;strokeColor=#82b366;align=center;verticalAlign=middle;" vertex="1" parent="lg1_box"><mxGeometry x="10" y="48" width="24" height="12" as="geometry"/></mxCell>
+        <mxCell id="lg1_tx1" value="Database / log" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;" vertex="1" parent="lg1_box"><mxGeometry x="44" y="44" width="220" height="18" as="geometry"/></mxCell>
+        <mxCell id="lg1_sw2" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=center;verticalAlign=middle;" vertex="1" parent="lg1_box"><mxGeometry x="10" y="66" width="24" height="12" as="geometry"/></mxCell>
+        <mxCell id="lg1_tx2" value="Security / key" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;" vertex="1" parent="lg1_box"><mxGeometry x="44" y="62" width="220" height="18" as="geometry"/></mxCell>
+        <mxCell id="lg1_sw3" value="" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#f5f5f5;strokeColor=#666666;align=center;verticalAlign=middle;" vertex="1" parent="lg1_box"><mxGeometry x="10" y="84" width="24" height="12" as="geometry"/></mxCell>
+        <mxCell id="lg1_tx3" value="External" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;" vertex="1" parent="lg1_box"><mxGeometry x="44" y="80" width="220" height="18" as="geometry"/></mxCell>
+        <mxCell id="lg1_sw4" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;align=center;verticalAlign=middle;" vertex="1" parent="lg1_box"><mxGeometry x="10" y="102" width="24" height="12" as="geometry"/></mxCell>
+        <mxCell id="lg1_tx4" value="Edge / cache" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;" vertex="1" parent="lg1_box"><mxGeometry x="44" y="98" width="220" height="18" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="control" name="2 Control-plane components">
+    <mxGraphModel dx="1600" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2200" pageHeight="780" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="afDNS — control-plane components" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="40" y="0" width="1100" height="30" as="geometry"/></mxCell>
+        <mxCell id="note" value="Functional planes. Call flows are on pages 3–5. Root keys and the admin API are isolated; the data plane never enters this boundary." style="text;html=1;align=left;verticalAlign=middle;fontSize=12;" vertex="1" parent="1"><mxGeometry x="40" y="30" width="1400" height="20" as="geometry"/></mxCell>
+        <mxCell id="cp" value="afDNS control plane" style="swimlane;startSize=30;html=1;rounded=1;dashed=1;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;fontStyle=1;container=1;collapsible=0;" vertex="1" parent="1"><mxGeometry x="40" y="60" width="2140" height="620" as="geometry"/></mxCell>
+        <mxCell id="rootop" value="Root Operator&lt;br&gt;NPCI · admission · appeals" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#f5f5f5;strokeColor=#666666;align=center;verticalAlign=middle;" vertex="1" parent="cp"><mxGeometry x="40" y="60" width="260" height="80" as="geometry"/></mxCell>
+        <mxCell id="admin" value="Admin API&lt;br&gt;onboarding · keys · delist" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=center;verticalAlign=middle;" vertex="1" parent="cp"><mxGeometry x="40" y="260" width="260" height="80" as="geometry"/></mxCell>
+        <mxCell id="mcp" value="MCP Adapter&lt;br&gt;search · resolve · memo · grant" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=center;verticalAlign=middle;" vertex="1" parent="cp"><mxGeometry x="40" y="460" width="260" height="80" as="geometry"/></mxCell>
+        <mxCell id="registry" value="Org Registry&lt;br&gt;delegation · namespace" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=center;verticalAlign=middle;" vertex="1" parent="cp"><mxGeometry x="400" y="60" width="260" height="80" as="geometry"/></mxCell>
+        <mxCell id="keys" value="Key Registry / JWKS&lt;br&gt;org keys · rotation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=center;verticalAlign=middle;" vertex="1" parent="cp"><mxGeometry x="400" y="260" width="260" height="80" as="geometry"/></mxCell>
+        <mxCell id="hsm" value="HSM / KMS&lt;br&gt;root + grant signing" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=center;verticalAlign=middle;" vertex="1" parent="cp"><mxGeometry x="400" y="460" width="260" height="80" as="geometry"/></mxCell>
+        <mxCell id="index" value="Manifest Index&lt;br&gt;digest · pointer · search" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=8;fillColor=#d5e8d4;strokeColor=#82b366;align=center;verticalAlign=middle;" vertex="1" parent="cp"><mxGeometry x="760" y="60" width="260" height="80" as="geometry"/></mxCell>
+        <mxCell id="resolver" value="Resolver / Read API&lt;br&gt;verify · freshness" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=center;verticalAlign=middle;" vertex="1" parent="cp"><mxGeometry x="760" y="260" width="260" height="80" as="geometry"/></mxCell>
+        <mxCell id="edge" value="Edge Cache&lt;br&gt;manifest · search · revocation" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;align=center;verticalAlign=middle;" vertex="1" parent="cp"><mxGeometry x="760" y="460" width="260" height="80" as="geometry"/></mxCell>
+        <mxCell id="memo" value="Memo Service&lt;br&gt;request · counter · accept" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=center;verticalAlign=middle;" vertex="1" parent="cp"><mxGeometry x="1120" y="60" width="260" height="80" as="geometry"/></mxCell>
+        <mxCell id="policy" value="Policy Store&lt;br&gt;per-pair rules · caps" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=8;fillColor=#d5e8d4;strokeColor=#82b366;align=center;verticalAlign=middle;" vertex="1" parent="cp"><mxGeometry x="1120" y="260" width="260" height="80" as="geometry"/></mxCell>
+        <mxCell id="entitlement" value="Entitlement Store&lt;br&gt;repeat pair · auto-approve" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=8;fillColor=#d5e8d4;strokeColor=#82b366;align=center;verticalAlign=middle;" vertex="1" parent="cp"><mxGeometry x="1120" y="460" width="260" height="80" as="geometry"/></mxCell>
+        <mxCell id="grant" value="Grant Service&lt;br&gt;JWT · cnf · introspection" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=center;verticalAlign=middle;" vertex="1" parent="cp"><mxGeometry x="1480" y="60" width="260" height="80" as="geometry"/></mxCell>
+        <mxCell id="revocation" value="Revocation Service&lt;br&gt;grant · key · agent · org" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=8;fillColor=#d5e8d4;strokeColor=#82b366;align=center;verticalAlign=middle;" vertex="1" parent="cp"><mxGeometry x="1480" y="260" width="260" height="80" as="geometry"/></mxCell>
+        <mxCell id="signer" value="Edge Signer&lt;br&gt;delegated short-lived key" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=center;verticalAlign=middle;" vertex="1" parent="cp"><mxGeometry x="1480" y="460" width="260" height="80" as="geometry"/></mxCell>
+        <mxCell id="audit" value="Audit Log&lt;br&gt;append-only events" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=8;fillColor=#d5e8d4;strokeColor=#82b366;align=center;verticalAlign=middle;" vertex="1" parent="cp"><mxGeometry x="1840" y="60" width="260" height="80" as="geometry"/></mxCell>
+        <mxCell id="transparency" value="Transparency Log&lt;br&gt;delegation · key · delist" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=8;fillColor=#d5e8d4;strokeColor=#82b366;align=center;verticalAlign=middle;" vertex="1" parent="cp"><mxGeometry x="1840" y="260" width="260" height="80" as="geometry"/></mxCell>
+        <mxCell id="p_root_admin" value="policy / delist" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="rootop" target="admin"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="210" y="200"/><mxPoint x="210" y="320"/></Array></mxGeometry></mxCell>
+        <mxCell id="p_admin_reg" value="verify org + key" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="admin" target="registry"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="340" y="360"/><mxPoint x="390" y="360"/><mxPoint x="390" y="160"/><mxPoint x="440" y="160"/></Array></mxGeometry></mxCell>
+        <mxCell id="p_reg_keys" value="org key" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="registry" target="keys"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="570" y="200"/><mxPoint x="570" y="320"/></Array></mxGeometry></mxCell>
+        <mxCell id="p_keys_hsm" value="sign / rotate" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="keys" target="hsm"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="570" y="400"/><mxPoint x="570" y="520"/></Array></mxGeometry></mxCell>
+        <mxCell id="p_mcp_memo" value="request_connection" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="mcp" target="memo"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="210" y="600"/><mxPoint x="210" y="640"/><mxPoint x="1450" y="640"/><mxPoint x="1450" y="180"/><mxPoint x="1420" y="180"/></Array></mxGeometry></mxCell>
+        <mxCell id="p_memo_policy" value="match policy" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="memo" target="policy"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1290" y="200"/><mxPoint x="1290" y="320"/></Array></mxGeometry></mxCell>
+        <mxCell id="p_policy_ent" value="repeat pair" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="policy" target="entitlement"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1290" y="400"/><mxPoint x="1290" y="520"/></Array></mxGeometry></mxCell>
+        <mxCell id="p_memo_grant" value="accepted terms" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="memo" target="grant"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1420" y="160"/><mxPoint x="1520" y="160"/></Array></mxGeometry></mxCell>
+        <mxCell id="p_grant_audit" value="grant events" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="grant" target="audit"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1780" y="160"/><mxPoint x="1880" y="160"/></Array></mxGeometry></mxCell>
+        <mxCell id="p_grant_signer" value="delegated signing" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="grant" target="signer"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1780" y="180"/><mxPoint x="1820" y="180"/><mxPoint x="1820" y="560"/><mxPoint x="1780" y="560"/></Array></mxGeometry></mxCell>
+        <mxCell id="p_rev_signer" value="publish signed list" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="revocation" target="signer"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1650" y="400"/><mxPoint x="1650" y="520"/></Array></mxGeometry></mxCell>
+        <mxCell id="p_audit_trans" value="signed digest" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="audit" target="transparency"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="2010" y="200"/><mxPoint x="2010" y="320"/></Array></mxGeometry></mxCell>
+        <mxCell id="lg2_box" value="Legend" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;verticalAlign=top;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="40" y="700" width="280" height="120" as="geometry"/></mxCell>
+        <mxCell id="lg2_sw0" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=center;verticalAlign=middle;" vertex="1" parent="lg2_box"><mxGeometry x="10" y="30" width="24" height="12" as="geometry"/></mxCell>
+        <mxCell id="lg2_tx0" value="Service / agent" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;" vertex="1" parent="lg2_box"><mxGeometry x="44" y="26" width="220" height="18" as="geometry"/></mxCell>
+        <mxCell id="lg2_sw1" value="" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=8;fillColor=#d5e8d4;strokeColor=#82b366;align=center;verticalAlign=middle;" vertex="1" parent="lg2_box"><mxGeometry x="10" y="48" width="24" height="12" as="geometry"/></mxCell>
+        <mxCell id="lg2_tx1" value="Database / log" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;" vertex="1" parent="lg2_box"><mxGeometry x="44" y="44" width="220" height="18" as="geometry"/></mxCell>
+        <mxCell id="lg2_sw2" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=center;verticalAlign=middle;" vertex="1" parent="lg2_box"><mxGeometry x="10" y="66" width="24" height="12" as="geometry"/></mxCell>
+        <mxCell id="lg2_tx2" value="Security / key" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;" vertex="1" parent="lg2_box"><mxGeometry x="44" y="62" width="220" height="18" as="geometry"/></mxCell>
+        <mxCell id="lg2_sw3" value="" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#f5f5f5;strokeColor=#666666;align=center;verticalAlign=middle;" vertex="1" parent="lg2_box"><mxGeometry x="10" y="84" width="24" height="12" as="geometry"/></mxCell>
+        <mxCell id="lg2_tx3" value="External" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;" vertex="1" parent="lg2_box"><mxGeometry x="44" y="80" width="220" height="18" as="geometry"/></mxCell>
+        <mxCell id="lg2_sw4" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;align=center;verticalAlign=middle;" vertex="1" parent="lg2_box"><mxGeometry x="10" y="102" width="24" height="12" as="geometry"/></mxCell>
+        <mxCell id="lg2_tx4" value="Edge / cache" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;" vertex="1" parent="lg2_box"><mxGeometry x="44" y="98" width="220" height="18" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+<diagram id="publish" name="3 Publish and resolve">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1580" pageHeight="810" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="seq_title" value="Publish, discover, resolve" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="40" y="0" width="900" height="30" as="geometry" /></mxCell><mxCell id="orgadmin" value="Org Admin" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;participant=umlActor;verticalAlign=bottom;spacingBottom=-14;labelBackgroundColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="100" height="730" as="geometry" />
+        </mxCell>
+        <mxCell id="admin" value="Admin API" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;" vertex="1" parent="1">
+          <mxGeometry x="240" y="40" width="100" height="730" as="geometry" />
+        </mxCell>
+        <mxCell id="registry" value="Org Registry" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;" vertex="1" parent="1">
+          <mxGeometry x="440" y="40" width="100" height="730" as="geometry" />
+        </mxCell>
+        <mxCell id="index" value="Manifest Index" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;" vertex="1" parent="1">
+          <mxGeometry x="640" y="40" width="100" height="730" as="geometry" />
+        </mxCell>
+        <mxCell id="edge" value="Edge Cache" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;" vertex="1" parent="1">
+          <mxGeometry x="840" y="40" width="100" height="730" as="geometry" />
+        </mxCell>
+        <mxCell id="buyer" value="Buyer Agent" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;participant=umlActor;verticalAlign=bottom;spacingBottom=-14;labelBackgroundColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="40" width="100" height="730" as="geometry" />
+        </mxCell>
+        <mxCell id="mcp" value="MCP Adapter" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;" vertex="1" parent="1">
+          <mxGeometry x="1240" y="40" width="100" height="730" as="geometry" />
+        </mxCell>
+        <mxCell id="audit" value="Audit Log" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;" vertex="1" parent="1">
+          <mxGeometry x="1440" y="40" width="100" height="730" as="geometry" />
+        </mxCell>
+        <mxCell id="act0" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;outlineConnect=0;fillColor=#ffffff;" vertex="1" parent="index">
+          <mxGeometry x="45" y="190" width="10" height="400" as="geometry" />
+        </mxCell>
+        <mxCell id="act1" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;outlineConnect=0;fillColor=#ffffff;" vertex="1" parent="mcp">
+          <mxGeometry x="45" y="340" width="10" height="300" as="geometry" />
+        </mxCell>
+        <mxCell id="act2" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;outlineConnect=0;fillColor=#ffffff;" vertex="1" parent="admin">
+          <mxGeometry x="45" y="90" width="10" height="600" as="geometry" />
+        </mxCell>
+        <mxCell id="act3" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;outlineConnect=0;fillColor=#ffffff;" vertex="1" parent="registry">
+          <mxGeometry x="45" y="140" width="10" height="550" as="geometry" />
+        </mxCell>
+        <mxCell id="act4" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;outlineConnect=0;fillColor=#ffffff;" vertex="1" parent="audit">
+          <mxGeometry x="45" y="240" width="10" height="450" as="geometry" />
+        </mxCell>
+        <mxCell id="act5" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;outlineConnect=0;fillColor=#ffffff;" vertex="1" parent="edge">
+          <mxGeometry x="45" y="290" width="10" height="400" as="geometry" />
+        </mxCell>
+        <mxCell id="m0" value="publish signed manifest" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=0.5;exitY=0.1233;entryX=0;entryY=0.0;" edge="1" parent="1" source="orgadmin" target="act2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m1" value="verify org, delegation, key" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=1;exitY=0.0833;entryX=0;entryY=0.0;" edge="1" parent="1" source="act2" target="act3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m2" value="verify signature + digest" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=1;exitY=0.1667;entryX=0;entryY=0.0;" edge="1" parent="1" source="act2" target="act0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m3" value="manifest.published" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=1;exitY=0.125;entryX=0;entryY=0.0;" edge="1" parent="1" source="act0" target="act4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m4" value="invalidate pointer" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=1;exitY=0.25;entryX=0;entryY=0.0;" edge="1" parent="1" source="act0" target="act5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m5" value="search_agents(query)" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=0.5;exitY=0.4658;entryX=0;entryY=0.0;" edge="1" parent="1" source="buyer" target="act1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m6" value="cached search (30s TTL)" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=0;exitY=0.1667;entryX=1;entryY=0.25;" edge="1" parent="1" source="act1" target="act5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m7" value="resolve_agent(agent_ref)" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=0.5;exitY=0.6027;entryX=0;entryY=0.3333;" edge="1" parent="1" source="buyer" target="act1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m8" value="resolve (60s TTL)" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="act1" target="act5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m9" value="revalidate pointer + digest" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=0;exitY=0.625;entryX=1;entryY=0.875;" edge="1" parent="1" source="act5" target="act0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m10" value="signed manifest + endpoint" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;curved=0;rounded=0;strokeColor=#555555;fontColor=#444444;exitX=1;exitY=1.0;entryX=0;entryY=0.8333;" edge="1" parent="1" source="act0" target="act1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m11" value="manifest + freshness + revocation" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;curved=0;rounded=0;strokeColor=#555555;fontColor=#444444;exitX=0;exitY=1.0;entryX=0.5;entryY=0.8767;" edge="1" parent="1" source="act1" target="buyer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+<diagram id="grantseq" name="4 Memo, grant, connect">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1380" pageHeight="1080" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="seq_title" value="Memo, grant, connect" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="40" y="0" width="900" height="30" as="geometry" /></mxCell><mxCell id="buyer" value="Buyer Agent" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;participant=umlActor;verticalAlign=bottom;spacingBottom=-14;labelBackgroundColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="100" height="1000" as="geometry" />
+        </mxCell>
+        <mxCell id="mcp" value="MCP Adapter" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;" vertex="1" parent="1">
+          <mxGeometry x="240" y="40" width="100" height="1000" as="geometry" />
+        </mxCell>
+        <mxCell id="memo" value="Memo &amp; Policy" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;" vertex="1" parent="1">
+          <mxGeometry x="440" y="40" width="100" height="1000" as="geometry" />
+        </mxCell>
+        <mxCell id="grant" value="Grant Service" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;" vertex="1" parent="1">
+          <mxGeometry x="640" y="40" width="100" height="1000" as="geometry" />
+        </mxCell>
+        <mxCell id="revocation" value="Revocation" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;" vertex="1" parent="1">
+          <mxGeometry x="840" y="40" width="100" height="1000" as="geometry" />
+        </mxCell>
+        <mxCell id="seller" value="Seller Agent" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;participant=umlActor;verticalAlign=bottom;spacingBottom=-14;labelBackgroundColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="40" width="100" height="1000" as="geometry" />
+        </mxCell>
+        <mxCell id="audit" value="Audit Log" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;" vertex="1" parent="1">
+          <mxGeometry x="1240" y="40" width="100" height="1000" as="geometry" />
+        </mxCell>
+        <mxCell id="act0" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;outlineConnect=0;fillColor=#ffffff;" vertex="1" parent="memo">
+          <mxGeometry x="45" y="140" width="10" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="act1" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;outlineConnect=0;fillColor=#ffffff;" vertex="1" parent="grant">
+          <mxGeometry x="45" y="390" width="10" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="act2" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;outlineConnect=0;fillColor=#ffffff;" vertex="1" parent="mcp">
+          <mxGeometry x="45" y="90" width="10" height="500" as="geometry" />
+        </mxCell>
+        <mxCell id="act3" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;outlineConnect=0;fillColor=#ffffff;" vertex="1" parent="seller">
+          <mxGeometry x="45" y="190" width="10" height="620" as="geometry" />
+        </mxCell>
+        <mxCell id="act4" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;outlineConnect=0;fillColor=#ffffff;" vertex="1" parent="memo">
+          <mxGeometry x="45" y="440" width="10" height="520" as="geometry" />
+        </mxCell>
+        <mxCell id="act5" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;outlineConnect=0;fillColor=#ffffff;" vertex="1" parent="revocation">
+          <mxGeometry x="45" y="490" width="10" height="470" as="geometry" />
+        </mxCell>
+        <mxCell id="act6" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;outlineConnect=0;fillColor=#ffffff;" vertex="1" parent="audit">
+          <mxGeometry x="45" y="860" width="10" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="m0" value="request_connection(terms)" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=0.5;exitY=0.09;entryX=0;entryY=0.0;" edge="1" parent="1" source="buyer" target="act2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m1" value="create memo (buyer-signed)" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=1;exitY=0.1;entryX=0;entryY=0.0;" edge="1" parent="1" source="act2" target="act0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m2" value="memo notification" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=1;exitY=0.3333;entryX=0;entryY=0.0;" edge="1" parent="1" source="act0" target="act3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m3" value="accept / deny / counter" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=0;exitY=0.0806;entryX=1;entryY=0.6667;" edge="1" parent="1" source="act3" target="act0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m4" value="accepted terms or counter" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;curved=0;rounded=0;strokeColor=#555555;fontColor=#444444;exitX=0;exitY=1.0;entryX=0.5;entryY=0.29;" edge="1" parent="1" source="act0" target="buyer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m5" value="issue_grant(memo_id, cnf)" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=0.5;exitY=0.34;entryX=0;entryY=0.5;" edge="1" parent="1" source="buyer" target="act2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m6" value="issue grant" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=1;exitY=0.6;entryX=0;entryY=0.0;" edge="1" parent="1" source="act2" target="act1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m7" value="verify accepted terms" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=0;exitY=0.3333;entryX=1;entryY=0.0;" edge="1" parent="1" source="act1" target="act4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m8" value="check revocation state" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=1;exitY=0.6667;entryX=0;entryY=0.0;" edge="1" parent="1" source="act1" target="act5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m9" value="JWT (aud, agent, exp, jti, cnf)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;curved=0;rounded=0;strokeColor=#555555;fontColor=#444444;exitX=0;exitY=1.0;entryX=1;entryY=0.9;" edge="1" parent="1" source="act1" target="act2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m10" value="grant, no-store" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;curved=0;rounded=0;strokeColor=#555555;fontColor=#444444;exitX=0;exitY=1.0;entryX=0.5;entryY=0.59;" edge="1" parent="1" source="act2" target="buyer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m11" value="direct A2A/MCP/HTTP + grant + DPoP" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=0.5;exitY=0.64;entryX=0;entryY=0.7258;" edge="1" parent="1" source="buyer" target="act3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m12" value="refresh signed list" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=0;exitY=0.8065;entryX=1;entryY=0.4255;" edge="1" parent="1" source="act3" target="act5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m13" value="verify sig, aud, exp, jti, cnf, scope" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=1;exitY=0.8871;entryX=1;entryY=0.9355;" edge="1" parent="1" source="act3" target="act3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="1150" y="780" /><mxPoint x="1150" y="810" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m14" value="session established" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;curved=0;rounded=0;strokeColor=#555555;fontColor=#444444;exitX=0;exitY=1.0;entryX=0.5;entryY=0.81;" edge="1" parent="1" source="act3" target="buyer">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m15" value="report_connection (async)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;curved=0;rounded=0;exitX=0.5;exitY=0.86;entryX=0;entryY=0.0;" edge="1" parent="1" source="buyer" target="act6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m16" value="receipt digest (async)" style="html=1;verticalAlign=bottom;endArrow=open;dashed=1;curved=0;rounded=0;exitX=0.5;exitY=0.91;entryX=0;entryY=0.5;" edge="1" parent="1" source="seller" target="act6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+<diagram id="revokeseq" name="5 Revoke and delist">
+    <mxGraphModel dx="800" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1380" pageHeight="730" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="seq_title" value="Revoke and delist" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="40" y="0" width="900" height="30" as="geometry" /></mxCell><mxCell id="buyer" value="Buyer Agent" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;participant=umlActor;verticalAlign=bottom;spacingBottom=-14;labelBackgroundColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="40" y="40" width="100" height="650" as="geometry" />
+        </mxCell>
+        <mxCell id="seller" value="Seller Agent" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;participant=umlActor;verticalAlign=bottom;spacingBottom=-14;labelBackgroundColor=#ffffff;" vertex="1" parent="1">
+          <mxGeometry x="240" y="40" width="100" height="650" as="geometry" />
+        </mxCell>
+        <mxCell id="admin" value="Admin API" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;" vertex="1" parent="1">
+          <mxGeometry x="440" y="40" width="100" height="650" as="geometry" />
+        </mxCell>
+        <mxCell id="revocation" value="Revocation" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;" vertex="1" parent="1">
+          <mxGeometry x="640" y="40" width="100" height="650" as="geometry" />
+        </mxCell>
+        <mxCell id="edge" value="Edge Cache" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;" vertex="1" parent="1">
+          <mxGeometry x="840" y="40" width="100" height="650" as="geometry" />
+        </mxCell>
+        <mxCell id="index" value="Manifest Index" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;" vertex="1" parent="1">
+          <mxGeometry x="1040" y="40" width="100" height="650" as="geometry" />
+        </mxCell>
+        <mxCell id="audit" value="Audit Log" style="shape=umlLifeline;perimeter=lifelinePerimeter;whiteSpace=wrap;html=1;container=1;dropTarget=0;collapsible=0;recursiveResize=0;outlineConnect=0;portConstraint=eastwest;size=40;" vertex="1" parent="1">
+          <mxGeometry x="1240" y="40" width="100" height="650" as="geometry" />
+        </mxCell>
+        <mxCell id="act0" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;outlineConnect=0;fillColor=#ffffff;" vertex="1" parent="revocation">
+          <mxGeometry x="45" y="90" width="10" height="520" as="geometry" />
+        </mxCell>
+        <mxCell id="act1" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;outlineConnect=0;fillColor=#ffffff;" vertex="1" parent="audit">
+          <mxGeometry x="45" y="240" width="10" height="370" as="geometry" />
+        </mxCell>
+        <mxCell id="act2" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;outlineConnect=0;fillColor=#ffffff;" vertex="1" parent="edge">
+          <mxGeometry x="45" y="290" width="10" height="320" as="geometry" />
+        </mxCell>
+        <mxCell id="act3" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;outlineConnect=0;fillColor=#ffffff;" vertex="1" parent="seller">
+          <mxGeometry x="45" y="340" width="10" height="270" as="geometry" />
+        </mxCell>
+        <mxCell id="act4" value="" style="html=1;points=[];perimeter=orthogonalPerimeter;outlineConnect=0;fillColor=#ffffff;" vertex="1" parent="index">
+          <mxGeometry x="45" y="460" width="10" height="150" as="geometry" />
+        </mxCell>
+        <mxCell id="m0" value="revoke_grant(grant_id)" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=0.5;exitY=0.1385;entryX=0;entryY=0.0;" edge="1" parent="1" source="buyer" target="act0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m1" value="revoke_grant(grant_id)" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=0.5;exitY=0.2154;entryX=0;entryY=0.0962;" edge="1" parent="1" source="seller" target="act0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m2" value="revoke key / agent / org" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=0.5;exitY=0.2923;entryX=0;entryY=0.1923;" edge="1" parent="1" source="admin" target="act0">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m3" value="revocation.published" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=1;exitY=0.2885;entryX=0;entryY=0.0;" edge="1" parent="1" source="act0" target="act1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m4" value="signed list v+1 (30s TTL)" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=1;exitY=0.3846;entryX=0;entryY=0.0;" edge="1" parent="1" source="act0" target="act2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m5" value="push or poll signed list" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=0;exitY=0.1562;entryX=1;entryY=0.0;" edge="1" parent="1" source="act2" target="act3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m6" value="stop work; fail closed" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=1;exitY=0.1852;entryX=1;entryY=0.2963;" edge="1" parent="1" source="act3" target="act3">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points"><mxPoint x="350" y="430" /><mxPoint x="350" y="460" /></Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="m7" value="delist: remove delegation + entries" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=0.5;exitY=0.7077;entryX=0;entryY=0.0;" edge="1" parent="1" source="admin" target="act4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m8" value="delisting decision + reason" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=0.5;exitY=0.7846;entryX=0;entryY=0.7297;" edge="1" parent="1" source="admin" target="act1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="m9" value="connection outcome" style="html=1;verticalAlign=bottom;endArrow=block;curved=0;rounded=0;exitX=1;exitY=0.8148;entryX=0;entryY=0.8649;" edge="1" parent="1" source="act3" target="act1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+
+  <diagram id="deploy" name="6 Deployment and trust">
+    <mxGraphModel dx="1600" dy="1200" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1800" pageHeight="1100" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="title" value="afDNS — operated deployment and trust boundaries" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="40" y="0" width="1200" height="30" as="geometry"/></mxCell>
+        <mxCell id="note" value="Regional reads are cacheable; writes and grant signing are consensus-bound. No load or SLO claim is made." style="text;html=1;align=left;verticalAlign=middle;fontSize=12;" vertex="1" parent="1"><mxGeometry x="40" y="30" width="1400" height="20" as="geometry"/></mxCell>
+        <mxCell id="z_edge" value="Edge tier · anycast / CDN" style="swimlane;startSize=30;html=1;rounded=1;dashed=1;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;fontStyle=1;container=1;collapsible=0;" vertex="1" parent="1"><mxGeometry x="40" y="70" width="1720" height="190" as="geometry"/></mxCell>
+        <mxCell id="z_region" value="Region · write leader" style="swimlane;startSize=30;html=1;rounded=1;dashed=1;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;fontStyle=1;container=1;collapsible=0;" vertex="1" parent="1"><mxGeometry x="40" y="300" width="540" height="370" as="geometry"/></mxCell>
+        <mxCell id="z_read" value="Region · read replica" style="swimlane;startSize=30;html=1;rounded=1;dashed=1;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;fontStyle=1;container=1;collapsible=0;" vertex="1" parent="1"><mxGeometry x="620" y="300" width="520" height="370" as="geometry"/></mxCell>
+        <mxCell id="z_root" value="Root trust zone" style="swimlane;startSize=30;html=1;rounded=1;dashed=1;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;fontStyle=1;container=1;collapsible=0;" vertex="1" parent="1"><mxGeometry x="1180" y="300" width="580" height="370" as="geometry"/></mxCell>
+        <mxCell id="z_org" value="Organizations and tenant deployments" style="swimlane;startSize=30;html=1;rounded=1;dashed=1;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;fontStyle=1;container=1;collapsible=0;" vertex="1" parent="1"><mxGeometry x="40" y="710" width="1720" height="260" as="geometry"/></mxCell>
+        <mxCell id="edge_cdn" value="Anycast / CDN&lt;br&gt;TLS 1.3 · rate limits" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;align=center;verticalAlign=middle;" vertex="1" parent="z_edge"><mxGeometry x="40" y="50" width="260" height="80" as="geometry"/></mxCell>
+        <mxCell id="edge_cache" value="Edge cache&lt;br&gt;manifest · search" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;align=center;verticalAlign=middle;" vertex="1" parent="z_edge"><mxGeometry x="340" y="50" width="260" height="80" as="geometry"/></mxCell>
+        <mxCell id="edge_signer" value="Edge signer&lt;br&gt;delegated short key" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=center;verticalAlign=middle;" vertex="1" parent="z_edge"><mxGeometry x="640" y="50" width="260" height="80" as="geometry"/></mxCell>
+        <mxCell id="edge_rev" value="Signed revocation list&lt;br&gt;30s TTL · must-revalidate" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;align=center;verticalAlign=middle;" vertex="1" parent="z_edge"><mxGeometry x="940" y="50" width="300" height="80" as="geometry"/></mxCell>
+        <mxCell id="edge_waf" value="API gateway / WAF&lt;br&gt;OAuth 2.1 · mTLS" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;align=center;verticalAlign=middle;" vertex="1" parent="z_edge"><mxGeometry x="1280" y="50" width="300" height="80" as="geometry"/></mxCell>
+        <mxCell id="cp_api" value="Control-plane API&lt;br&gt;publish · search · memo" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=center;verticalAlign=middle;" vertex="1" parent="z_region"><mxGeometry x="40" y="60" width="220" height="80" as="geometry"/></mxCell>
+        <mxCell id="grant_svc" value="Grant service&lt;br&gt;audience-bound JWT" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=center;verticalAlign=middle;" vertex="1" parent="z_region"><mxGeometry x="40" y="200" width="220" height="80" as="geometry"/></mxCell>
+        <mxCell id="policy_db" value="Policy store&lt;br&gt;per-pair rules" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=8;fillColor=#d5e8d4;strokeColor=#82b366;align=center;verticalAlign=middle;" vertex="1" parent="z_region"><mxGeometry x="300" y="60" width="200" height="80" as="geometry"/></mxCell>
+        <mxCell id="audit_log" value="Audit append&lt;br&gt;tamper-evident" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=8;fillColor=#d5e8d4;strokeColor=#82b366;align=center;verticalAlign=middle;" vertex="1" parent="z_region"><mxGeometry x="300" y="200" width="200" height="80" as="geometry"/></mxCell>
+        <mxCell id="resolver" value="Resolver / read API&lt;br&gt;ETag · TTL" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=center;verticalAlign=middle;" vertex="1" parent="z_read"><mxGeometry x="40" y="60" width="220" height="80" as="geometry"/></mxCell>
+        <mxCell id="index_rep" value="Manifest index&lt;br&gt;regional replica" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=8;fillColor=#d5e8d4;strokeColor=#82b366;align=center;verticalAlign=middle;" vertex="1" parent="z_read"><mxGeometry x="300" y="60" width="200" height="80" as="geometry"/></mxCell>
+        <mxCell id="cache_rep" value="Local cache&lt;br&gt;search · pointer" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;align=center;verticalAlign=middle;" vertex="1" parent="z_read"><mxGeometry x="40" y="200" width="220" height="80" as="geometry"/></mxCell>
+        <mxCell id="read_note" value="Cached reads continue until TTL when the root is down." style="text;html=1;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="z_read"><mxGeometry x="280" y="220" width="220" height="40" as="geometry"/></mxCell>
+        <mxCell id="hsm" value="HSM / KMS&lt;br&gt;root + grant keys" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=center;verticalAlign=middle;" vertex="1" parent="z_root"><mxGeometry x="40" y="60" width="240" height="80" as="geometry"/></mxCell>
+        <mxCell id="root_keys" value="Root key custody&lt;br&gt;threshold signing" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=center;verticalAlign=middle;" vertex="1" parent="z_root"><mxGeometry x="40" y="200" width="240" height="80" as="geometry"/></mxCell>
+        <mxCell id="admin_api" value="Admin API&lt;br&gt;isolated network" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=center;verticalAlign=middle;" vertex="1" parent="z_root"><mxGeometry x="320" y="60" width="220" height="80" as="geometry"/></mxCell>
+        <mxCell id="transparency" value="Transparency log&lt;br&gt;delegation · key · delist" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=8;fillColor=#d5e8d4;strokeColor=#82b366;align=center;verticalAlign=middle;" vertex="1" parent="z_root"><mxGeometry x="320" y="200" width="220" height="80" as="geometry"/></mxCell>
+        <mxCell id="org_a" value="Organization A&lt;br&gt;buyer agent · own model" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=center;verticalAlign=middle;" vertex="1" parent="z_org"><mxGeometry x="40" y="50" width="280" height="80" as="geometry"/></mxCell>
+        <mxCell id="org_b" value="Organization B&lt;br&gt;seller agent · own runtime" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=center;verticalAlign=middle;" vertex="1" parent="z_org"><mxGeometry x="340" y="50" width="280" height="80" as="geometry"/></mxCell>
+        <mxCell id="direct" value="Direct data plane&lt;br&gt;A2A · MCP · ARD · HTTP" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;align=center;verticalAlign=middle;" vertex="1" parent="z_org"><mxGeometry x="640" y="50" width="300" height="80" as="geometry"/></mxCell>
+        <mxCell id="tenant" value="Tenant private registry&lt;br&gt;raw user IDs · local policy" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=center;verticalAlign=middle;" vertex="1" parent="z_org"><mxGeometry x="980" y="50" width="280" height="80" as="geometry"/></mxCell>
+        <mxCell id="cold" value="Audit cold storage&lt;br&gt;90d hot · evidence retained" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=8;fillColor=#d5e8d4;strokeColor=#82b366;align=center;verticalAlign=middle;" vertex="1" parent="z_org"><mxGeometry x="1300" y="50" width="300" height="80" as="geometry"/></mxCell>
+        <mxCell id="org_note" value="The root authorizes; organizations connect directly. Grants and revocation state are never cached. Audit export runs as a manual batch into cold storage. Tenant deployment is an alternative, not a second root." style="text;html=1;align=left;verticalAlign=middle;fontSize=11;" vertex="1" parent="z_org"><mxGeometry x="40" y="170" width="1400" height="20" as="geometry"/></mxCell>
+        <mxCell id="d_cdn_api" value="control plane" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="edge_cdn" target="cp_api"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="210" y="200"/><mxPoint x="210" y="360"/></Array></mxGeometry></mxCell>
+        <mxCell id="d_cache_resolver" value="cache miss" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="edge_cache" target="resolver"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="510" y="200"/><mxPoint x="510" y="280"/><mxPoint x="770" y="280"/><mxPoint x="770" y="360"/></Array></mxGeometry></mxCell>
+        <mxCell id="d_waf_admin" value="isolated admin" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="edge_waf" target="admin_api"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1470" y="200"/><mxPoint x="1470" y="280"/><mxPoint x="1610" y="280"/><mxPoint x="1610" y="360"/></Array></mxGeometry></mxCell>
+        <mxCell id="d_api_policy" value="policy check" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="cp_api" target="policy_db"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="300" y="400"/><mxPoint x="340" y="400"/></Array></mxGeometry></mxCell>
+        <mxCell id="d_root_admin" value="custody" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="root_keys" target="admin_api"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1460" y="540"/><mxPoint x="1480" y="540"/><mxPoint x="1480" y="400"/><mxPoint x="1500" y="400"/></Array></mxGeometry></mxCell>
+        <mxCell id="d_edge_publish" value="publish" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="edge_signer" target="edge_rev"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="940" y="160"/><mxPoint x="980" y="160"/></Array></mxGeometry></mxCell>
+        <mxCell id="d_seller_rev" value="fetch signed list" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="org_b" target="edge_rev"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="520" y="760"/><mxPoint x="520" y="690"/><mxPoint x="1130" y="690"/><mxPoint x="1130" y="200"/></Array></mxGeometry></mxCell>
+        <mxCell id="d_direct" value="grant + DPoP" style="edgeStyle=orthogonalEdgeStyle;rounded=1;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endSize=8;fontSize=10;labelBackgroundColor=#ffffff;strokeWidth=2;strokeColor=#82b366;" edge="1" parent="1" source="org_a" target="org_b"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="360" y="800"/><mxPoint x="380" y="800"/></Array></mxGeometry></mxCell>
+        <mxCell id="lg3_box" value="Legend" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=#666666;verticalAlign=top;fontStyle=1;" vertex="1" parent="1"><mxGeometry x="40" y="980" width="280" height="120" as="geometry"/></mxCell>
+        <mxCell id="lg3_sw0" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;align=center;verticalAlign=middle;" vertex="1" parent="lg3_box"><mxGeometry x="10" y="30" width="24" height="12" as="geometry"/></mxCell>
+        <mxCell id="lg3_tx0" value="Service / agent" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;" vertex="1" parent="lg3_box"><mxGeometry x="44" y="26" width="220" height="18" as="geometry"/></mxCell>
+        <mxCell id="lg3_sw1" value="" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=8;fillColor=#d5e8d4;strokeColor=#82b366;align=center;verticalAlign=middle;" vertex="1" parent="lg3_box"><mxGeometry x="10" y="48" width="24" height="12" as="geometry"/></mxCell>
+        <mxCell id="lg3_tx1" value="Database / log" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;" vertex="1" parent="lg3_box"><mxGeometry x="44" y="44" width="220" height="18" as="geometry"/></mxCell>
+        <mxCell id="lg3_sw2" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;align=center;verticalAlign=middle;" vertex="1" parent="lg3_box"><mxGeometry x="10" y="66" width="24" height="12" as="geometry"/></mxCell>
+        <mxCell id="lg3_tx2" value="Security / key" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;" vertex="1" parent="lg3_box"><mxGeometry x="44" y="62" width="220" height="18" as="geometry"/></mxCell>
+        <mxCell id="lg3_sw3" value="" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#f5f5f5;strokeColor=#666666;align=center;verticalAlign=middle;" vertex="1" parent="lg3_box"><mxGeometry x="10" y="84" width="24" height="12" as="geometry"/></mxCell>
+        <mxCell id="lg3_tx3" value="External" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;" vertex="1" parent="lg3_box"><mxGeometry x="44" y="80" width="220" height="18" as="geometry"/></mxCell>
+        <mxCell id="lg3_sw4" value="" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;align=center;verticalAlign=middle;" vertex="1" parent="lg3_box"><mxGeometry x="10" y="102" width="24" height="12" as="geometry"/></mxCell>
+        <mxCell id="lg3_tx4" value="Edge / cache" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;" vertex="1" parent="lg3_box"><mxGeometry x="44" y="98" width="220" height="18" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

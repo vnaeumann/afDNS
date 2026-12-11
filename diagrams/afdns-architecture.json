@@ -1,0 +1,297 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "afDNS — Control Plane Architecture",
+    "quality_profile": "showcase",
+    "viewBox": [1360, 720],
+    "views": [
+      {
+        "id": "publish",
+        "label": "Publish",
+        "focus": ["org_admin", "admin_api", "org_registry", "index"],
+        "note": "The organization signs; the root verifies delegation and indexes the digest."
+      },
+      {
+        "id": "discover",
+        "label": "Discover",
+        "focus": ["buyer", "mcp", "edge", "index", "memo"],
+        "note": "Search and resolve return signed metadata, never a credential."
+      },
+      {
+        "id": "authorize",
+        "label": "Consent and grant",
+        "focus": ["buyer", "mcp", "memo", "grant", "seller", "revocation_audit"],
+        "note": "An accepted memo precedes a short-lived, audience-bound grant."
+      },
+      {
+        "id": "revoke",
+        "label": "Revoke",
+        "focus": ["revocation_audit", "seller", "org_registry", "grant"],
+        "note": "Signed revocation lists reach sellers; audit records remain."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "org_admin",
+      "type": "external",
+      "label": "Org Admin",
+      "sublabel": "publish · rotate",
+      "pos": [40, 90],
+      "size": [150, 64]
+    },
+    {
+      "id": "buyer",
+      "type": "backend",
+      "label": "Buyer Agent",
+      "sublabel": "Org A · A2A client",
+      "pos": [40, 300],
+      "size": [150, 64]
+    },
+    {
+      "id": "seller",
+      "type": "backend",
+      "label": "Seller Agent",
+      "sublabel": "Org B · verifies",
+      "pos": [1140, 300],
+      "size": [160, 64]
+    },
+    {
+      "id": "admin_api",
+      "type": "security",
+      "label": "Admin API",
+      "sublabel": "onboarding · keys",
+      "pos": [260, 90],
+      "size": [150, 64]
+    },
+    {
+      "id": "mcp",
+      "type": "backend",
+      "label": "MCP Adapter",
+      "sublabel": "discovery · consent",
+      "pos": [260, 300],
+      "size": [150, 64]
+    },
+    {
+      "id": "edge",
+      "type": "cloud",
+      "label": "Edge Cache",
+      "sublabel": "manifests · search",
+      "pos": [920, 90],
+      "size": [170, 64]
+    },
+    {
+      "id": "org_registry",
+      "type": "security",
+      "label": "Org Registry & Keys",
+      "sublabel": "admission · HSM",
+      "pos": [480, 90],
+      "size": [160, 64]
+    },
+    {
+      "id": "index",
+      "type": "database",
+      "label": "Manifest Index & Resolver",
+      "sublabel": "digests · pointers",
+      "pos": [700, 90],
+      "size": [160, 64]
+    },
+    {
+      "id": "memo",
+      "type": "backend",
+      "label": "Memo & Policy",
+      "sublabel": "consent · entitlement",
+      "pos": [480, 300],
+      "size": [160, 64]
+    },
+    {
+      "id": "grant",
+      "type": "security",
+      "label": "Grant Service",
+      "sublabel": "JWT · cnf · verify",
+      "pos": [480, 500],
+      "size": [160, 64]
+    },
+    {
+      "id": "revocation_audit",
+      "type": "database",
+      "label": "Revocation & Audit",
+      "sublabel": "signed list · events",
+      "pos": [700, 500],
+      "size": [160, 64]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "afDNS control plane",
+      "wraps": [
+        "admin_api",
+        "mcp",
+        "edge",
+        "org_registry",
+        "index",
+        "memo",
+        "grant",
+        "revocation_audit"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Organization A",
+      "wraps": ["buyer"]
+    },
+    {
+      "kind": "region",
+      "label": "Organization B",
+      "wraps": ["seller"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "admin-publish",
+      "from": "org_admin",
+      "to": "admin_api",
+      "label": "publish / rotate",
+      "variant": "emphasis",
+      "labelAt": [225, 180]
+    },
+    {
+      "id": "admin-verify",
+      "from": "admin_api",
+      "to": "org_registry",
+      "label": "verify org + key",
+      "labelAt": [445, 180]
+    },
+    {
+      "id": "admin-index",
+      "from": "admin_api",
+      "to": "index",
+      "label": "index digest",
+      "fromSide": "top",
+      "toSide": "top",
+      "via": [[335, 50], [780, 50]],
+      "labelAt": [557, 40]
+    },
+    {
+      "id": "buyer-mcp",
+      "from": "buyer",
+      "to": "mcp",
+      "label": "search / memo",
+      "variant": "emphasis",
+      "labelAt": [225, 380]
+    },
+    {
+      "id": "mcp-edge",
+      "from": "mcp",
+      "to": "edge",
+      "label": "cached reads",
+      "fromSide": "top",
+      "toSide": "bottom",
+      "via": [[335, 220], [1005, 220]],
+      "labelAt": [670, 210]
+    },
+    {
+      "id": "edge-index",
+      "from": "edge",
+      "to": "index",
+      "label": "cache / TTL",
+      "labelAt": [890, 180]
+    },
+    {
+      "id": "mcp-memo",
+      "from": "mcp",
+      "to": "memo",
+      "label": "request / respond",
+      "labelAt": [445, 380]
+    },
+    {
+      "id": "memo-grant",
+      "from": "memo",
+      "to": "grant",
+      "label": "accepted terms",
+      "labelAt": [570, 430]
+    },
+    {
+      "id": "mcp-grant",
+      "from": "mcp",
+      "to": "grant",
+      "label": "issue grant",
+      "fromSide": "bottom",
+      "toSide": "left",
+      "via": [[335, 532]],
+      "labelAt": [400, 520]
+    },
+    {
+      "id": "seller-memo",
+      "from": "seller",
+      "to": "memo",
+      "label": "accept / counter",
+      "variant": "dashed",
+      "labelAt": [890, 350]
+    },
+    {
+      "id": "seller-revocation",
+      "from": "seller",
+      "to": "revocation_audit",
+      "label": "signed list",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "right",
+      "via": [[1220, 532], [860, 532]],
+      "labelAt": [1040, 520]
+    },
+    {
+      "id": "grant-revocation",
+      "from": "grant",
+      "to": "revocation_audit",
+      "label": "events",
+      "labelAt": [670, 515]
+    },
+    {
+      "id": "direct-data",
+      "from": "buyer",
+      "to": "seller",
+      "label": "direct A2A/MCP + grant",
+      "variant": "emphasis",
+      "width": 2,
+      "fromSide": "bottom",
+      "toSide": "bottom",
+      "via": [[115, 650], [1220, 650]],
+      "labelAt": [660, 630]
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Control plane",
+      "items": [
+        "Org registry, delegation, and root keys",
+        "Manifest index and resolver",
+        "Memo, policy, entitlement, and grant",
+        "Revocation and append-only audit"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Read and consent",
+      "items": [
+        "Edge-cached search and resolve",
+        "Signed memo before any grant",
+        "Seller may counter narrower terms",
+        "Grant bound to seller, agent, and DPoP key"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Data plane",
+      "items": [
+        "Direct A2A, MCP, ARD, or HTTP",
+        "Seller verifies JWT and revocation locally",
+        "No payloads or sessions in afDNS",
+        "Root outage blocks new connections only"
+      ]
+    }
+  ]
+}
