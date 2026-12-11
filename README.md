@@ -1,9 +1,7 @@
 # afDNS
 
 **Status:** v0.1.0-draft specification with a runnable reference implementation in [`impl/`](impl/).
-**Date:** 2026-11-20 (implementation added 2026-12-11)
 **License:** Apache-2.0
-**Initial operator:** NPCI
 
 afDNS is a control plane for agent discovery, consent, and connection
 authorization. Organizations keep their own agents, protocols, endpoints, and
